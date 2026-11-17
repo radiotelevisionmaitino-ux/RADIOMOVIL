@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -79,6 +78,7 @@
 
     let peer, localStream, activeCall; 
     let isConnected = false, isMicMuted = false;
+    let keepAliveInterval = null;
 
     function actualizarVolumenRetorno() {
         document.getElementById('retorno-audio').volume = document.getElementById('vol-retorno').value;
@@ -124,8 +124,8 @@
         peer.on('open', () => {
             status.innerText = "Llamando al estudio...";
             
-            // Inicia la llamada enviando la voz de la Móvil hacia el Máster
-            activeCall = peer.call(HOST_PRIVADO, localStream);
+            // Inicia la llamada identificándose explícitamente como periodista/móvil
+            activeCall = peer.call(HOST_PRIVADO, localStream, { metadata: { role: 'reporter' } });
             
             // Recibe la respuesta (el audio de retorno desde el Máster)
             activeCall.on('stream', (remoteStream) => {
@@ -146,12 +146,35 @@
 
             activeCall.on('close', () => manejarDesconexion("Estudio desconectado"));
             activeCall.on('error', () => manejarDesconexion("Fallo en la llamada"));
+
+            // Monitorización profunda del ICE (Detecta si te quedas sin WiFi o 4G en exteriores)
+            activeCall.peerConnection.addEventListener('iceconnectionstatechange', () => {
+                const state = activeCall.peerConnection.iceConnectionState;
+                if (state === 'disconnected' || state === 'failed' || state === 'closed') {
+                    manejarDesconexion("Corte de red móvil detectado");
+                }
+            });
         });
 
         peer.on('error', () => manejarDesconexion("Error de red o Servidor apagado"));
+
+        peer.on('disconnected', () => {
+            // Intentar reconectar al servidor de señalización si nos tira por inactividad
+            if (!peer.destroyed) peer.reconnect();
+        });
+
+        // Ping de mantenimiento (Keep-Alive) para el servidor Render
+        clearInterval(keepAliveInterval);
+        keepAliveInterval = setInterval(() => {
+            if (peer && !peer.disconnected && !peer.destroyed) {
+                peer.socket.send({ type: 'PING' });
+            }
+        }, 15000);
     }
 
     function manejarDesconexion(mensaje) {
+        isConnected = false;
+        clearInterval(keepAliveInterval);
         document.getElementById('status').innerText = mensaje;
         document.getElementById('light').className = "status-light error";
         setTimeout(() => window.location.reload(), 4000);
