@@ -11,9 +11,9 @@
         * { box-sizing: border-box; }
         body { background: var(--bg); color: #fff; font-family: 'Inter', sans-serif; margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; justify-content: center; overflow-x: hidden; overflow-y: auto; }
         
-        .unit-card { background: var(--panel); border: 1px solid var(--border); border-radius: 30px; padding: 24px; width: 100%; max-width: 410px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .unit-card { background: var(--panel); border: 1px solid var(--border); border-radius: 30px; padding: 22px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
         
-        .top-status-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; background: rgba(0,0,0,0.35); padding: 8px 14px; border-radius: 14px; border: 1px solid var(--border); }
+        .top-status-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; background: rgba(0,0,0,0.35); padding: 8px 14px; border-radius: 14px; border: 1px solid var(--border); }
         .status-left { display: flex; align-items: center; }
         .status-light { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #333; margin-right: 8px; transition: 0.3s; flex-shrink: 0; }
         .status-light.active { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
@@ -25,49 +25,63 @@
         .tally-badge.on-air { background: rgba(0, 255, 170, 0.15); color: var(--accent); border-color: var(--accent); }
         .tally-badge.muted { background: rgba(255, 26, 26, 0.18); color: var(--danger); border-color: var(--danger); }
 
-        .vu-meter { background: #000; border-radius: 12px; padding: 10px 12px; margin: 12px 0; border: 1px solid var(--border); }
+        .vu-meter { background: #000; border-radius: 12px; padding: 10px 12px; margin: 10px 0; border: 1px solid var(--border); }
         .vu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-        .audio-label { font-size: 0.6rem; color: var(--accent); font-weight: bold; letter-spacing: 0.5px; }
+        .audio-label { font-size: 0.58rem; color: var(--accent); font-weight: bold; letter-spacing: 0.5px; }
         .timer-label { font-size: 0.65rem; color: #888; font-weight: 700; font-variant-numeric: tabular-nums; }
-        canvas#vu-retorno { width: 100%; height: 54px; display: block; }
+        canvas#vu-retorno { width: 100%; height: 52px; display: block; }
         .mic-vu-wrap { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
         .mic-vu-label { font-size: 0.55rem; color: #888; font-weight: bold; width: 52px; text-align: left; }
         .mic-vu-track { flex: 1; height: 6px; background: #111; border-radius: 3px; overflow: hidden; border: 1px solid #222; }
         .mic-vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00ffaa, #ffb300, #ff1a1a); transition: width 0.05s linear; }
 
-        /* Configuración de Canal e Identificador */
-        .unit-setup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-        .unit-input, .unit-select { width: 100%; background: #08080c; color: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; font-size: 0.72rem; font-family: 'Inter', sans-serif; outline: none; }
+        /* Configuración de Canal, Nombre y Dispositivos Físicos E/S */
+        .unit-setup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .unit-input, .unit-select { width: 100%; background: #08080c; color: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.7rem; font-family: 'Inter', sans-serif; outline: none; }
         .unit-input:focus, .unit-select:focus { border-color: var(--accent); }
 
-        /* Selector de Modo de Escucha (N-1 Sin Voz Propia vs Máster Completo) */
-        .return-mode-box { background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 14px; text-align: left; }
-        .return-mode-title { font-size: 0.6rem; color: #999; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; display: block; }
-        .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-        .btn-mode { background: #18181e; color: #888; border: 1px solid #2c2c34; border-radius: 10px; padding: 10px 6px; font-size: 0.68rem; font-weight: 800; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 3px; }
-        .btn-mode small { font-size: 0.55rem; font-weight: 500; opacity: 0.8; }
+        .io-box { background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 10px; text-align: left; }
+        .io-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .io-title { font-size: 0.58rem; color: #999; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; }
+        .btn-scan-io { background: #1c1c24; color: var(--accent); border: 1px solid #333; border-radius: 6px; padding: 3px 8px; font-size: 0.58rem; font-weight: 700; cursor: pointer; }
+        .io-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+        .io-row:last-child { margin-bottom: 0; }
+        .io-tag { font-size: 0.58rem; color: #888; font-weight: 700; width: 48px; flex-shrink: 0; }
+
+        /* Selector de 3 Modos Reales de Salida en Auriculares */
+        .return-mode-box { background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 12px; text-align: left; }
+        .return-mode-title { font-size: 0.58rem; color: #999; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .btn-mode { background: #18181e; color: #888; border: 1px solid #2c2c34; border-radius: 10px; padding: 9px 4px; font-size: 0.62rem; font-weight: 800; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+        .btn-mode small { font-size: 0.52rem; font-weight: 500; opacity: 0.85; line-height: 1.1; }
         .btn-mode.active { background: rgba(0, 255, 170, 0.14); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px rgba(0,255,170,0.18); }
 
-        .btn-link { background: var(--accent); color: #000; border: none; padding: 20px; border-radius: 18px; width: 100%; font-weight: 900; font-size: 1.1rem; cursor: pointer; transition: 0.25s; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        .anti-echo-bar { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.03); padding: 6px 10px; border-radius: 8px; border: 1px dashed #2b2b35; font-size: 0.6rem; color: #aaa; }
+        .anti-echo-bar.hidden { display: none; }
+        .btn-mini-toggle { background: #252530; color: #999; border: 1px solid #3a3a48; border-radius: 6px; padding: 3px 8px; font-size: 0.58rem; font-weight: 800; cursor: pointer; }
+        .btn-mini-toggle.on { background: rgba(0,255,170,0.16); color: var(--accent); border-color: var(--accent); }
+
+        .btn-link { background: var(--accent); color: #000; border: none; padding: 18px; border-radius: 18px; width: 100%; font-weight: 900; font-size: 1.05rem; cursor: pointer; transition: 0.25s; display: flex; align-items: center; justify-content: center; gap: 12px; }
         .btn-link.live { background: var(--danger); color: #fff; box-shadow: 0 0 20px rgba(255, 26, 26, 0.4); }
 
-        .btn-refresh { display: none; margin-top: 8px; width: 100%; background: #181a20; color: var(--accent); border: 1px solid rgba(0,255,170,0.35); border-radius: 12px; padding: 10px; font-size: 0.72rem; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .btn-refresh { display: none; margin-top: 8px; width: 100%; background: #181a20; color: var(--accent); border: 1px solid rgba(0,255,170,0.35); border-radius: 12px; padding: 10px; font-size: 0.7rem; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
         .btn-refresh.show { display: flex; }
         .btn-refresh.refreshing { color: var(--warning); border-color: var(--warning); }
 
-        .mic-controls { display: none; margin: 14px 0 0 0; background: rgba(0,0,0,0.3); padding: 14px; border-radius: 15px; border: 1px solid var(--border); }
+        .mic-controls { display: none; margin: 12px 0 0 0; background: rgba(0,0,0,0.3); padding: 14px; border-radius: 15px; border: 1px solid var(--border); }
         .mic-controls.show { display: block; }
-        .btn-mic { background: var(--accent); color: #000; padding: 14px; border-radius: 10px; border: none; font-weight: 900; width: 100%; cursor: pointer; transition: 0.2s; font-size: 0.95rem; margin-bottom: 14px; }
+        .btn-mic { background: var(--accent); color: #000; padding: 13px; border-radius: 10px; border: none; font-weight: 900; width: 100%; cursor: pointer; transition: 0.2s; font-size: 0.95rem; margin-bottom: 12px; }
         .btn-mic.muted { background: #444; color: #fff; }
 
-        .slider-group { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 0.65rem; color: #aaa; gap: 8px; }
+        .slider-group { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 0.63rem; color: #aaa; gap: 8px; transition: opacity 0.2s; }
         .slider-group:last-child { margin-bottom: 0; }
-        .slider-label { width: 88px; text-align: left; font-weight: 700; }
+        .slider-group.dimmed { opacity: 0.35; pointer-events: none; }
+        .slider-label { width: 92px; text-align: left; font-weight: 700; }
         input[type="range"] { -webkit-appearance: none; flex: 1; height: 4px; background: #333; border-radius: 2px; outline: none; }
         input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: var(--accent); border-radius: 50%; cursor: pointer; }
-        .slider-val { width: 38px; text-align: right; color: var(--accent); font-weight: bold; font-size: 0.65rem; }
+        .slider-val { width: 38px; text-align: right; color: var(--accent); font-weight: bold; font-size: 0.63rem; }
 
-        .info-box { margin-top: 14px; font-size: 0.68rem; color: #666; text-align: left; background: rgba(0,0,0,0.25); padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); line-height: 1.5; }
+        .info-box { margin-top: 12px; font-size: 0.66rem; color: #666; text-align: left; background: rgba(0,0,0,0.25); padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); line-height: 1.5; }
     </style>
 </head>
 <body>
@@ -83,7 +97,7 @@
 
     <div class="vu-meter">
         <div class="vu-header">
-            <span class="audio-label" id="return-spectrum-label">RETORNO · SIN MI VOZ (N-1)</span>
+            <span class="audio-label" id="return-spectrum-label">SALIDA · ESTUDIO SIN MI VOZ</span>
             <span class="timer-label" id="link-timer">00:00:00</span>
         </div>
         <canvas id="vu-retorno"></canvas>
@@ -93,8 +107,9 @@
         </div>
     </div>
 
-    <!-- Reproductor interno oculto para bombear el stream WebRTC en todos los navegadores móviles -->
+    <!-- Bombeo interno del stream entrante y etapa dedicada de salida física (setSinkId) -->
     <audio id="retorno-audio" autoplay playsinline muted></audio>
+    <audio id="master-output-el" autoplay playsinline></audio>
 
     <div class="unit-setup-row">
         <select id="slot-select" class="unit-select" onchange="guardarPreferencias()">
@@ -107,17 +122,49 @@
         <input type="text" id="reporter-name" class="unit-input" placeholder="Nombre (ej. Calle 1)" maxlength="20" oninput="enviarNombreEnVivo()">
     </div>
 
+    <!-- Selector de Entrada y Salida Física del Conector / Auriculares -->
+    <div class="io-box">
+        <div class="io-header">
+            <span class="io-title"><i class="fas fa-plug"></i> Enrutamiento de Entrada y Salida</span>
+            <button type="button" class="btn-scan-io" onclick="escanearDispositivosManual()"><i class="fas fa-sync-alt"></i> Detectar</button>
+        </div>
+        <div class="io-row">
+            <span class="io-tag">ENTRADA</span>
+            <select id="input-device-select" class="unit-select" onchange="cambiarEntradaMic()">
+                <option value="default">Micrófono Predeterminado</option>
+            </select>
+        </div>
+        <div class="io-row">
+            <span class="io-tag">SALIDA</span>
+            <select id="output-device-select" class="unit-select" onchange="cambiarSalidaAudio()">
+                <option value="default">Salida Auriculares / Sistema</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- 3 Modos Reales y Separados de Salida de Monitoreo -->
     <div class="return-mode-box">
-        <span class="return-mode-title"><i class="fas fa-sliders-h"></i> Escucha de Retorno en Auriculares</span>
+        <div class="return-mode-title">
+            <span><i class="fas fa-sliders-h"></i> Qué escuchas por la Salida</span>
+        </div>
         <div class="mode-switch">
             <button type="button" class="btn-mode active" id="mode-n1" onclick="cambiarModoRetorno('n1')">
-                <span>SIN MI VOZ (N-1)</span>
-                <small>Todo menos yo · 0 Delay</small>
+                <span>SIN MI VOZ</span>
+                <small>Estudio · 0 Eco</small>
+            </button>
+            <button type="button" class="btn-mode" id="mode-local" onclick="cambiarModoRetorno('local')">
+                <span>SOLO UNIDAD</span>
+                <small>No Máster · 0ms</small>
             </button>
             <button type="button" class="btn-mode" id="mode-master" onclick="cambiarModoRetorno('master')">
-                <span>MÁSTER COMPLETO</span>
-                <small>Todo + mi voz devuelta</small>
+                <span>MÁSTER</span>
+                <small>Todo + Mi Voz</small>
             </button>
+        </div>
+
+        <div class="anti-echo-bar" id="anti-echo-bar">
+            <span>Bloqueo local de mi eco al hablar:</span>
+            <button type="button" class="btn-mini-toggle on" id="btn-antiecho" onclick="toggleAntiEchoLocal()">ACTIVO</button>
         </div>
     </div>
 
@@ -138,17 +185,23 @@
             <span class="slider-val" id="gain-mic-val">100%</span>
         </div>
 
-        <div class="slider-group">
-            <span class="slider-label">VOL. RETORNO</span>
+        <div class="slider-group" id="row-vol-retorno">
+            <span class="slider-label">VOL. ESTUDIO</span>
             <input type="range" id="vol-retorno" min="0" max="1.5" step="0.05" value="0.9" oninput="actualizarVolumenRetorno()">
             <span class="slider-val" id="vol-ret-val">90%</span>
+        </div>
+
+        <div class="slider-group dimmed" id="row-vol-local">
+            <span class="slider-label">VOL. UNIDAD</span>
+            <input type="range" id="vol-local" min="0" max="1.5" step="0.05" value="0.85" oninput="actualizarVolumenLocal()">
+            <span class="slider-val" id="vol-loc-val">85%</span>
         </div>
     </div>
 
     <div class="info-box">
         <div><i class="fas fa-server"></i> <b id="host-info">Host: maitino-studio-host-v2</b></div>
-        <div><i class="fas fa-wave-square"></i> <b id="mode-info">Retorno: Todo excepto mi móvil (Sin Delay)</b></div>
-        <div><i class="fas fa-headphones"></i> <b>Auriculares:</b> Conectados obligatoriamente.</div>
+        <div><i class="fas fa-wave-square"></i> <b id="mode-info">Salida: Estudio sin retorno de mi voz</b></div>
+        <div><i class="fas fa-headphones"></i> <b id="sink-info">Audio: Salida predeterminada del sistema</b></div>
     </div>
 </div>
 
@@ -166,24 +219,46 @@
         ]
     };
 
-    // Identificador único de sesión para que, si cambia de antena 4G/WiFi, recupere exactamente el mismo canal en el Estudio
     const UNIT_ID = sessionStorage.getItem('maitino_unit_id') || ('mov-' + Math.random().toString(36).substring(2, 10));
     sessionStorage.setItem('maitino_unit_id', UNIT_ID);
 
+    // Nodos del motor de audio separado (Envío a Estudio vs Salida Física Local)
     let audioCtx = null;
-    let rawMicStream = null, micSourceNode = null, micGainNode = null, micAnalyzer = null, micOutDest = null;
-    let retornoSourceNode = null, retornoGainNode = null, retornoAnalyzer = null;
+    let rawMicStream = null;
+    let micSourceNode = null, micGainNode = null, micAnalyzer = null, micOutDest = null;
 
+    // Rutas independientes de salida de auriculares / conector externo
+    let retornoSourceNode = null;
+    let ifbGateGainNode = null;       // Bloquea el propio eco devuelto al hablar
+    let retornoModeGainNode = null;   // 1 en 'n1'/'master', 0 estricto en 'local' (No Máster)
+    let retornoVolGainNode = null;    // Slider VOL. ESTUDIO
+
+    let sidetoneModeGainNode = null;  // 1 en 'local' (Solo Unidad 0ms), 0 en 'n1'/'master'
+    let sidetoneVolGainNode = null;   // Slider VOL. UNIDAD
+
+    let headphoneOutBus = null;
+    let headphoneLimiter = null;
+    let headphoneAnalyzer = null;
+    let headphoneElementDest = null;
+    let usingElementSink = false;
+
+    // Conectividad P2P y sincronización fiable con el Estudio
     let peer = null;
     let activeCall = null;
     let controlConn = null;
+    let controlConnConnecting = false;
+    let syncAckInterval = null;
+    let studioAckReceived = false;
+
     let usingBackupPublic = false;
     let privateFailCount = 0;
 
     let isDesiredActive = false;
     let isConnected = false;
     let isMicMuted = false;
-    let currentReturnMode = 'n1'; // 'n1' = Todo excepto mi voz | 'master' = Máster completo con mi voz
+    let currentReturnMode = 'n1'; // 'n1' | 'local' | 'master'
+    let antiEchoLocal = true;
+    let ifbHoldFrames = 0;
     let assignedSlot = null;
 
     let wakeLock = null;
@@ -192,19 +267,26 @@
     let reconnectTimer = null;
     let callGuardTimer = null;
     let iceGraceTimer = null;
-    let lastBytesReceived = 0;
+    let lastBytesFlow = 0;
     let stalledCount = 0;
     let visualLoopRunning = false;
 
-    // Restaurar preferencias guardadas en el móvil
+    // Restaurar preferencias guardadas
     (function cargarPreferencias() {
         try {
             const savedName = localStorage.getItem('maitino_mov_name');
             const savedSlot = localStorage.getItem('maitino_mov_slot');
             const savedMode = localStorage.getItem('maitino_mov_retmode');
+            const savedAntiEcho = localStorage.getItem('maitino_mov_antiecho');
             if (savedName) document.getElementById('reporter-name').value = savedName;
             if (savedSlot) document.getElementById('slot-select').value = savedSlot;
-            if (savedMode === 'master' || savedMode === 'n1') aplicarUIModoRetorno(savedMode);
+            if (savedAntiEcho !== null) {
+                antiEchoLocal = savedAntiEcho === '1';
+                actualizarBotonAntiEcho();
+            }
+            if (savedMode === 'n1' || savedMode === 'local' || savedMode === 'master') {
+                aplicarUIModoRetorno(savedMode);
+            }
         } catch (e) {}
     })();
 
@@ -213,9 +295,383 @@
             localStorage.setItem('maitino_mov_name', document.getElementById('reporter-name').value.trim());
             localStorage.setItem('maitino_mov_slot', document.getElementById('slot-select').value);
             localStorage.setItem('maitino_mov_retmode', currentReturnMode);
+            localStorage.setItem('maitino_mov_antiecho', antiEchoLocal ? '1' : '0');
         } catch (e) {}
     }
 
+    // =========================================================================
+    // ENUMERACIÓN Y SELECCIÓN DE DISPOSITIVOS FÍSICOS DE ENTRADA Y SALIDA
+    // =========================================================================
+    async function actualizarListaDispositivos() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const inSel = document.getElementById('input-device-select');
+            const outSel = document.getElementById('output-device-select');
+
+            const prevIn = inSel.value || localStorage.getItem('maitino_mic_id') || 'default';
+            const prevOut = outSel.value || localStorage.getItem('maitino_sink_id') || 'default';
+
+            inSel.innerHTML = '';
+            outSel.innerHTML = '';
+
+            const inputs = devices.filter(d => d.kind === 'audioinput');
+            const outputs = devices.filter(d => d.kind === 'audiooutput');
+
+            if (inputs.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = 'default';
+                opt.textContent = 'Micrófono Predeterminado';
+                inSel.appendChild(opt);
+            } else {
+                inputs.forEach((d, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = d.deviceId;
+                    opt.textContent = d.label || `Entrada de Audio ${idx + 1}`;
+                    inSel.appendChild(opt);
+                });
+                if ([...inSel.options].some(o => o.value === prevIn)) inSel.value = prevIn;
+            }
+
+            const masterOutEl = document.getElementById('master-output-el');
+            const supportsSink = (typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype) ||
+                                 (masterOutEl && 'setSinkId' in masterOutEl);
+
+            if (!supportsSink || outputs.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = 'default';
+                opt.textContent = outputs.length > 0 ? (outputs[0].label || 'Auriculares / Sistema') : 'Auriculares / Conector del Sistema';
+                outSel.appendChild(opt);
+            } else {
+                outputs.forEach((d, idx) => {
+                    const opt = document.createElement('option');
+                    opt.value = d.deviceId;
+                    opt.textContent = d.label || `Salida de Audio ${idx + 1}`;
+                    outSel.appendChild(opt);
+                });
+                if ([...outSel.options].some(o => o.value === prevOut)) outSel.value = prevOut;
+            }
+        } catch (e) {}
+    }
+
+    async function escanearDispositivosManual() {
+        try {
+            if (!rawMicStream) {
+                const temp = await navigator.mediaDevices.getUserMedia({ audio: true });
+                temp.getTracks().forEach(t => t.stop());
+            }
+        } catch (e) {}
+        await actualizarListaDispositivos();
+    }
+
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+        navigator.mediaDevices.addEventListener('devicechange', actualizarListaDispositivos);
+    }
+    actualizarListaDispositivos();
+
+    // Cambia el micrófono o conector de entrada en caliente SIN cortar la llamada con el Estudio
+    async function cambiarEntradaMic() {
+        const deviceId = document.getElementById('input-device-select').value;
+        try { localStorage.setItem('maitino_mic_id', deviceId); } catch (e) {}
+
+        if (!audioCtx) return;
+        try {
+            const audioConstraints = {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false,
+                sampleRate: 48000,
+                channelCount: 1
+            };
+            if (deviceId && deviceId !== 'default') {
+                audioConstraints.deviceId = { exact: deviceId };
+            }
+
+            let nuevoStream;
+            try {
+                nuevoStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+            } catch (err) {
+                nuevoStream = await navigator.mediaDevices.getUserMedia({
+                    audio: deviceId && deviceId !== 'default' ? { deviceId: { ideal: deviceId } } : true
+                });
+            }
+
+            if (micSourceNode) {
+                try { micSourceNode.disconnect(); } catch (e) {}
+            }
+            if (rawMicStream) {
+                rawMicStream.getTracks().forEach(t => t.stop());
+            }
+
+            rawMicStream = nuevoStream;
+            micSourceNode = audioCtx.createMediaStreamSource(rawMicStream);
+            micSourceNode.connect(micGainNode);
+            actualizarGananciaMic();
+        } catch (e) {
+            console.warn("No se pudo cambiar la entrada:", e);
+        }
+    }
+
+    // Saca el audio de salida hacia los auriculares, interfaz USB o altavoz elegido (setSinkId)
+    async function cambiarSalidaAudio() {
+        const sel = document.getElementById('output-device-select');
+        const sinkId = sel.value || 'default';
+        const labelTxt = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : 'Predeterminada';
+        try { localStorage.setItem('maitino_sink_id', sinkId); } catch (e) {}
+
+        if (!audioCtx || !headphoneLimiter) {
+            document.getElementById('sink-info').innerText = `Audio: ${labelTxt}`;
+            return;
+        }
+
+        const targetSink = (sinkId === 'default') ? '' : sinkId;
+        const masterOutEl = document.getElementById('master-output-el');
+
+        try {
+            if (typeof audioCtx.setSinkId === 'function') {
+                if (usingElementSink) {
+                    try { headphoneLimiter.disconnect(headphoneElementDest); } catch (e) {}
+                    headphoneLimiter.connect(audioCtx.destination);
+                    usingElementSink = false;
+                }
+                await audioCtx.setSinkId(targetSink);
+                document.getElementById('sink-info').innerText = `Audio: ${labelTxt}`;
+                return;
+            }
+
+            if (masterOutEl && typeof masterOutEl.setSinkId === 'function') {
+                if (!headphoneElementDest) {
+                    headphoneElementDest = audioCtx.createMediaStreamDestination();
+                }
+                if (!usingElementSink) {
+                    try { headphoneLimiter.disconnect(audioCtx.destination); } catch (e) {}
+                    headphoneLimiter.connect(headphoneElementDest);
+                    masterOutEl.srcObject = headphoneElementDest.stream;
+                    usingElementSink = true;
+                }
+                await masterOutEl.setSinkId(targetSink);
+                await masterOutEl.play().catch(() => {});
+                document.getElementById('sink-info').innerText = `Audio: ${labelTxt}`;
+            }
+        } catch (e) {
+            console.warn("Selección de salida no admitida en este dispositivo:", e);
+        }
+    }
+
+    // =========================================================================
+    // CONTROL DE MODOS DE ESCUCHA SEPARADOS (SIN MI VOZ / SOLO UNIDAD / MÁSTER)
+    // =========================================================================
+    function actualizarBotonAntiEcho() {
+        const btn = document.getElementById('btn-antiecho');
+        if (!btn) return;
+        btn.classList.toggle('on', antiEchoLocal);
+        btn.innerText = antiEchoLocal ? 'ACTIVO' : 'DESACTIVADO';
+    }
+
+    function toggleAntiEchoLocal() {
+        antiEchoLocal = !antiEchoLocal;
+        actualizarBotonAntiEcho();
+        guardarPreferencias();
+        aplicarEstadoRutasAudio();
+    }
+
+    function aplicarEstadoRutasAudio() {
+        if (!audioCtx || !retornoModeGainNode || !sidetoneModeGainNode || !ifbGateGainNode) return;
+        const now = audioCtx.currentTime;
+
+        if (currentReturnMode === 'local') {
+            // SOLO UNIDAD: Corta al 100% el Máster del estudio y deja únicamente el monitor local propio (0 ms)
+            retornoModeGainNode.gain.setTargetAtTime(0.0, now, 0.015);
+            sidetoneModeGainNode.gain.setTargetAtTime(1.0, now, 0.015);
+            ifbGateGainNode.gain.setTargetAtTime(1.0, now, 0.015);
+        } else if (currentReturnMode === 'n1') {
+            // SIN MI VOZ: Escucha al estudio sin retorno propio
+            retornoModeGainNode.gain.setTargetAtTime(1.0, now, 0.015);
+            sidetoneModeGainNode.gain.setTargetAtTime(0.0, now, 0.015);
+            if (!antiEchoLocal) {
+                ifbGateGainNode.gain.setTargetAtTime(1.0, now, 0.02);
+            }
+        } else {
+            // MÁSTER COMPLETO: Todo el máster continuo + voz propia devuelta
+            retornoModeGainNode.gain.setTargetAtTime(1.0, now, 0.015);
+            sidetoneModeGainNode.gain.setTargetAtTime(0.0, now, 0.015);
+            ifbGateGainNode.gain.setTargetAtTime(1.0, now, 0.015);
+        }
+    }
+
+    function aplicarUIModoRetorno(modo) {
+        if (modo !== 'n1' && modo !== 'local' && modo !== 'master') modo = 'n1';
+        currentReturnMode = modo;
+
+        document.getElementById('mode-n1').classList.toggle('active', modo === 'n1');
+        document.getElementById('mode-local').classList.toggle('active', modo === 'local');
+        document.getElementById('mode-master').classList.toggle('active', modo === 'master');
+
+        document.getElementById('anti-echo-bar').classList.toggle('hidden', modo !== 'n1');
+
+        const rowRet = document.getElementById('row-vol-retorno');
+        const rowLoc = document.getElementById('row-vol-local');
+        if (rowRet && rowLoc) {
+            rowRet.classList.toggle('dimmed', modo === 'local');
+            rowLoc.classList.toggle('dimmed', modo !== 'local');
+        }
+
+        const specLbl = document.getElementById('return-spectrum-label');
+        const infoLbl = document.getElementById('mode-info');
+
+        if (modo === 'n1') {
+            specLbl.innerText = 'SALIDA · ESTUDIO SIN MI VOZ';
+            infoLbl.innerText = 'Salida: Estudio sin retorno de mi voz (0 Eco)';
+        } else if (modo === 'local') {
+            specLbl.innerText = 'SALIDA · SOLO UNIDAD (NO MÁSTER)';
+            infoLbl.innerText = 'Salida: Solo audio propio de la unidad (Máster cortado)';
+        } else {
+            specLbl.innerText = 'SALIDA · MÁSTER COMPLETO';
+            infoLbl.innerText = 'Salida: Máster completo + mi voz devuelta';
+        }
+
+        aplicarEstadoRutasAudio();
+    }
+
+    function obtenerModoParaEstudio() {
+        return currentReturnMode === 'master' ? 'master' : 'n1';
+    }
+
+    function cambiarModoRetorno(modo) {
+        aplicarUIModoRetorno(modo);
+        guardarPreferencias();
+
+        if (isDesiredActive && peer && !peer.destroyed) {
+            enviarComandoControl({
+                command: 'set_return_mode',
+                unitId: UNIT_ID,
+                mode: obtenerModoParaEstudio()
+            });
+        }
+    }
+
+    function actualizarGananciaMic() {
+        const val = parseFloat(document.getElementById('gain-mic').value) || 1;
+        document.getElementById('gain-mic-val').innerText = Math.round(val * 100) + '%';
+        if (micGainNode && audioCtx) {
+            micGainNode.gain.setTargetAtTime(isMicMuted ? 0 : val, audioCtx.currentTime, 0.02);
+        }
+    }
+
+    function actualizarVolumenRetorno() {
+        const val = parseFloat(document.getElementById('vol-retorno').value);
+        document.getElementById('vol-ret-val').innerText = Math.round(val * 100) + '%';
+        if (retornoVolGainNode && audioCtx) {
+            retornoVolGainNode.gain.setTargetAtTime(val, audioCtx.currentTime, 0.02);
+        }
+    }
+
+    function actualizarVolumenLocal() {
+        const val = parseFloat(document.getElementById('vol-local').value);
+        document.getElementById('vol-loc-val').innerText = Math.round(val * 100) + '%';
+        if (sidetoneVolGainNode && audioCtx) {
+            sidetoneVolGainNode.gain.setTargetAtTime(val, audioCtx.currentTime, 0.02);
+        }
+    }
+
+    // =========================================================================
+    // MOTOR DE AUDIO DE LA UNIDAD MÓVIL
+    // =========================================================================
+    async function prepararMotorAudio() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) {
+            audioCtx = new AudioContextClass({ latencyHint: 'interactive', sampleRate: 48000 });
+        }
+        if (audioCtx.state === 'suspended') {
+            await audioCtx.resume();
+        }
+
+        // Construir etapa final de salida de auriculares / conector externo
+        if (!headphoneOutBus) {
+            headphoneOutBus = audioCtx.createGain();
+            headphoneLimiter = audioCtx.createDynamicsCompressor();
+            headphoneLimiter.threshold.value = -1.5;
+            headphoneLimiter.knee.value = 0;
+            headphoneLimiter.ratio.value = 12;
+            headphoneLimiter.attack.value = 0.002;
+
+            headphoneAnalyzer = audioCtx.createAnalyser();
+            headphoneAnalyzer.fftSize = 256;
+
+            ifbGateGainNode = audioCtx.createGain();
+            retornoModeGainNode = audioCtx.createGain();
+            retornoVolGainNode = audioCtx.createGain();
+
+            sidetoneModeGainNode = audioCtx.createGain();
+            sidetoneVolGainNode = audioCtx.createGain();
+
+            // Ruta Retorno Estudio -> Puerta Anti-Eco -> Selector Modo -> Volumen -> Bus Salida
+            ifbGateGainNode.connect(retornoModeGainNode);
+            retornoModeGainNode.connect(retornoVolGainNode);
+            retornoVolGainNode.connect(headphoneOutBus);
+
+            // Ruta Monitor Propio Local (0 ms) -> Selector Modo -> Volumen -> Bus Salida
+            sidetoneModeGainNode.connect(sidetoneVolGainNode);
+            sidetoneVolGainNode.connect(headphoneOutBus);
+
+            // Bus Salida -> Limitador -> Analizador Espectro + Dispositivo de Salida Física
+            headphoneOutBus.connect(headphoneLimiter);
+            headphoneLimiter.connect(headphoneAnalyzer);
+            headphoneLimiter.connect(audioCtx.destination);
+
+            actualizarVolumenRetorno();
+            actualizarVolumenLocal();
+            aplicarEstadoRutasAudio();
+        }
+
+        if (!rawMicStream || !rawMicStream.active) {
+            const chosenMic = document.getElementById('input-device-select').value;
+            const constraints = {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false,
+                sampleRate: 48000,
+                channelCount: 1
+            };
+            if (chosenMic && chosenMic !== 'default') {
+                constraints.deviceId = { ideal: chosenMic };
+            }
+
+            try {
+                rawMicStream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
+            } catch (err) {
+                rawMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            }
+
+            if (micSourceNode) { try { micSourceNode.disconnect(); } catch (e) {} }
+            micSourceNode = audioCtx.createMediaStreamSource(rawMicStream);
+
+            if (!micGainNode) {
+                micGainNode = audioCtx.createGain();
+                micAnalyzer = audioCtx.createAnalyser();
+                micAnalyzer.fftSize = 256;
+                micOutDest = audioCtx.createMediaStreamDestination();
+
+                micGainNode.connect(micAnalyzer);
+                micGainNode.connect(micOutDest);       // Envío puro hacia la mesa del Estudio
+                micGainNode.connect(sidetoneModeGainNode); // Monitor local 0ms cuando está en SOLO UNIDAD
+            }
+
+            micSourceNode.connect(micGainNode);
+            actualizarGananciaMic();
+        }
+
+        await actualizarListaDispositivos();
+        await cambiarSalidaAudio();
+
+        if (!visualLoopRunning) {
+            iniciarVisualizadoresYAntiEco();
+        }
+    }
+
+    // =========================================================================
+    // ENLACE WEBRTC CON EL TRANSMISOR (SIN TOCAR EL TRANSMISOR NI EL RECEPTOR)
+    // =========================================================================
     async function solicitarWakeLock() {
         if ('wakeLock' in navigator && !wakeLock) {
             try {
@@ -254,127 +710,12 @@
         }
     }
 
-    function aplicarUIModoRetorno(modo) {
-        currentReturnMode = (modo === 'master') ? 'master' : 'n1';
-        document.getElementById('mode-n1').classList.toggle('active', currentReturnMode === 'n1');
-        document.getElementById('mode-master').classList.toggle('active', currentReturnMode === 'master');
-
-        document.getElementById('return-spectrum-label').innerText = currentReturnMode === 'n1'
-            ? 'RETORNO · SIN MI VOZ (N-1)'
-            : 'RETORNO · MÁSTER + MI VOZ';
-        document.getElementById('mode-info').innerText = currentReturnMode === 'n1'
-            ? 'Retorno: Todo excepto mi móvil (Sin Delay)'
-            : 'Retorno: Máster completo (Con mi voz)';
-    }
-
-    // Conmuta en caliente entre N-1 (sin propia voz) y Máster Completo (con propia voz)
-    function cambiarModoRetorno(modo) {
-        aplicarUIModoRetorno(modo);
-        guardarPreferencias();
-
-        if (isDesiredActive && peer && !peer.destroyed) {
-            enviarComandoControl({
-                command: 'set_return_mode',
-                unitId: UNIT_ID,
-                mode: currentReturnMode
-            });
-        }
-    }
-
-    function enviarNombreEnVivo() {
-        guardarPreferencias();
-        if (isConnected) {
-            enviarComandoControl({
-                command: 'set_name',
-                unitId: UNIT_ID,
-                name: document.getElementById('reporter-name').value.trim()
-            });
-        }
-    }
-
-    function enviarComandoControl(payload) {
-        if (controlConn && controlConn.open) {
-            try { controlConn.send(payload); return; } catch (e) {}
-        }
-        abrirCanalControl(payload);
-    }
-
-    function actualizarGananciaMic() {
-        const val = parseFloat(document.getElementById('gain-mic').value) || 1;
-        document.getElementById('gain-mic-val').innerText = Math.round(val * 100) + '%';
-        if (micGainNode && audioCtx) {
-            micGainNode.gain.setTargetAtTime(isMicMuted ? 0 : val, audioCtx.currentTime, 0.02);
-        }
-    }
-
-    function actualizarVolumenRetorno() {
-        const val = parseFloat(document.getElementById('vol-retorno').value);
-        document.getElementById('vol-ret-val').innerText = Math.round(val * 100) + '%';
-        if (retornoGainNode && audioCtx) {
-            retornoGainNode.gain.setTargetAtTime(val, audioCtx.currentTime, 0.02);
-        }
-    }
-
     function buildReporterSdp(sdp) {
         const opusParams = 'minptime=10;useinbandfec=1;maxaveragebitrate=128000';
         if (/minptime=10;useinbandfec=1/.test(sdp)) {
             return sdp.replace(/minptime=10;useinbandfec=1[^\r\n]*/g, opusParams);
         }
         return sdp;
-    }
-
-    async function prepararMotorAudio() {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) {
-            audioCtx = new AudioContextClass({ latencyHint: 'interactive', sampleRate: 48000 });
-        }
-        if (audioCtx.state === 'suspended') {
-            await audioCtx.resume();
-        }
-
-        if (!rawMicStream || !rawMicStream.active) {
-            try {
-                rawMicStream = await navigator.mediaDevices.getUserMedia({
-                    audio: {
-                        echoCancellation: false,
-                        noiseSuppression: false,
-                        autoGainControl: false,
-                        sampleRate: 48000,
-                        channelCount: 1
-                    }
-                });
-            } catch (err) {
-                rawMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            }
-
-            if (micSourceNode) { try { micSourceNode.disconnect(); } catch (e) {} }
-            micSourceNode = audioCtx.createMediaStreamSource(rawMicStream);
-
-            if (!micGainNode) micGainNode = audioCtx.createGain();
-            if (!micAnalyzer) {
-                micAnalyzer = audioCtx.createAnalyser();
-                micAnalyzer.fftSize = 256;
-            }
-            if (!micOutDest) micOutDest = audioCtx.createMediaStreamDestination();
-
-            micSourceNode.connect(micGainNode);
-            micGainNode.connect(micAnalyzer);
-            micGainNode.connect(micOutDest);
-            actualizarGananciaMic();
-        }
-
-        if (!retornoGainNode) {
-            retornoGainNode = audioCtx.createGain();
-            retornoAnalyzer = audioCtx.createAnalyser();
-            retornoAnalyzer.fftSize = 256;
-            retornoGainNode.connect(retornoAnalyzer);
-            retornoGainNode.connect(audioCtx.destination);
-            actualizarVolumenRetorno();
-        }
-
-        if (!visualLoopRunning) {
-            iniciarVisualizadores();
-        }
     }
 
     async function alternarConexion() {
@@ -390,9 +731,8 @@
         document.getElementById('main-btn').innerHTML = '<i class="fas fa-times-circle"></i> CORTAR ENLACE';
         document.getElementById('main-btn').classList.add('live');
         document.getElementById('slot-select').disabled = true;
-        actualizarEstadoUI('Abriendo micrófono...', 'connecting');
+        actualizarEstadoUI('Abriendo audio...', 'connecting');
 
-        // Despierta proactivamente el servidor de Render
         fetch(`https://${PRIVATE_SERVER}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
 
         try {
@@ -416,6 +756,7 @@
         if (callGuardTimer) { clearTimeout(callGuardTimer); callGuardTimer = null; }
         if (iceGraceTimer) { clearTimeout(iceGraceTimer); iceGraceTimer = null; }
         if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        if (syncAckInterval) { clearInterval(syncAckInterval); syncAckInterval = null; }
     }
 
     function programarReconexion(delayMs = 2200) {
@@ -436,6 +777,8 @@
             try { peer.destroy(); } catch (e) {}
             peer = null;
         }
+        controlConn = null;
+        controlConnConnecting = false;
 
         const hostId = obtenerHostDestino();
         document.getElementById('host-info').innerText = `Host: ${hostId}`;
@@ -459,9 +802,8 @@
             }
         });
 
-        peer.on('error', (err) => {
+        peer.on('error', () => {
             if (!isDesiredActive) return;
-            // Si la voz ya está en el aire por P2P, no tiramos el audio por un parpadeo del servidor de señalización
             if (isConnected) {
                 if (peer && peer.disconnected && !peer.destroyed) {
                     try { peer.reconnect(); } catch (e) {}
@@ -480,14 +822,31 @@
                 iniciarPeerYConectar();
                 return;
             }
-
             programarReconexion(2800);
         });
     }
 
+    function enviarNombreEnVivo() {
+        guardarPreferencias();
+        if (isConnected) {
+            enviarComandoControl({
+                command: 'set_name',
+                unitId: UNIT_ID,
+                name: document.getElementById('reporter-name').value.trim()
+            });
+        }
+    }
+
+    function enviarComandoControl(payload) {
+        if (controlConn && controlConn.open) {
+            try { controlConn.send(payload); return; } catch (e) {}
+        }
+        abrirCanalControl(payload);
+    }
+
+    // Canal de control sin colisiones y con reintento automático hasta sincronizar el canal en mesa
     function abrirCanalControl(mensajePendiente = null) {
         if (!peer || peer.destroyed || peer.disconnected || !isDesiredActive) return;
-        const targetHost = obtenerHostDestino();
 
         if (controlConn && controlConn.open) {
             if (mensajePendiente) {
@@ -496,34 +855,68 @@
             return;
         }
 
+        if (controlConnConnecting && controlConn) {
+            if (mensajePendiente) {
+                controlConn.once('open', () => {
+                    try { controlConn.send(mensajePendiente); } catch (e) {}
+                });
+            }
+            return;
+        }
+
+        const targetHost = obtenerHostDestino();
+        controlConnConnecting = true;
+        studioAckReceived = false;
+
         const conn = peer.connect(targetHost, {
             reliable: true,
             metadata: { role: 'reporter-ctrl', unitId: UNIT_ID }
         });
         controlConn = conn;
 
+        const enviarSync = () => {
+            if (!conn.open) return;
+            try {
+                conn.send({
+                    command: 'sync_reporter',
+                    unitId: UNIT_ID,
+                    mode: obtenerModoParaEstudio(),
+                    name: document.getElementById('reporter-name').value.trim()
+                });
+            } catch (e) {}
+        };
+
         conn.on('open', () => {
-            conn.send({
-                command: 'sync_reporter',
-                unitId: UNIT_ID,
-                mode: currentReturnMode,
-                name: document.getElementById('reporter-name').value.trim()
-            });
+            controlConnConnecting = false;
+            enviarSync();
             if (mensajePendiente) {
                 try { conn.send(mensajePendiente); } catch (e) {}
             }
+
+            // Reintenta sincronización tras abrir el stream por si la mesa tardó unos ms en asignar slot
+            if (syncAckInterval) clearInterval(syncAckInterval);
+            let tries = 0;
+            syncAckInterval = setInterval(() => {
+                tries++;
+                if (studioAckReceived || tries > 6 || !conn.open) {
+                    clearInterval(syncAckInterval);
+                    syncAckInterval = null;
+                    return;
+                }
+                enviarSync();
+            }, 1400);
         });
 
         conn.on('data', (data) => {
             if (!data) return;
             if (data.type === 'studio_state') {
+                studioAckReceived = true;
                 if (data.slot) {
                     assignedSlot = data.slot;
                     if (isConnected) {
                         actualizarEstadoUI(`EN EL AIRE · MÓVIL ${assignedSlot}`, 'active');
                     }
                 }
-                if (data.mode) aplicarUIModoRetorno(data.mode);
                 if (typeof data.onAir === 'boolean') {
                     actualizarTallyEstudio(data.onAir, assignedSlot);
                 }
@@ -533,7 +926,17 @@
         });
 
         conn.on('close', () => {
-            if (controlConn === conn) controlConn = null;
+            if (controlConn === conn) {
+                controlConn = null;
+                controlConnConnecting = false;
+            }
+        });
+
+        conn.on('error', () => {
+            if (controlConn === conn) {
+                controlConn = null;
+                controlConnConnecting = false;
+            }
         });
     }
 
@@ -567,7 +970,7 @@
                 unitId: UNIT_ID,
                 preferredSlot: parseInt(document.getElementById('slot-select').value, 10) || 0,
                 reporterName: document.getElementById('reporter-name').value.trim(),
-                returnMode: currentReturnMode
+                returnMode: obtenerModoParaEstudio()
             },
             sdpTransform: buildReporterSdp
         });
@@ -578,7 +981,6 @@
         }
 
         activeCall = call;
-        abrirCanalControl();
 
         callGuardTimer = setTimeout(() => {
             if (!isConnected && activeCall === call && isDesiredActive) {
@@ -588,16 +990,17 @@
 
         call.on('stream', (remoteStream) => {
             if (activeCall !== call || !isDesiredActive) return;
-            limpiarTimersConexion();
+            if (callGuardTimer) { clearTimeout(callGuardTimer); callGuardTimer = null; }
+
             isConnected = true;
-            lastBytesReceived = 0;
+            lastBytesFlow = 0;
             stalledCount = 0;
 
             if (audioCtx && audioCtx.state === 'suspended') {
                 audioCtx.resume().catch(() => {});
             }
 
-            // Bombear WebRTC mediante elemento oculto muteado y sacar audio regulado por Web Audio (compatible iOS y Android)
+            // Bombeo oculto del stream entrante hacia nuestra matriz local de salida
             const audioElem = document.getElementById('retorno-audio');
             audioElem.srcObject = remoteStream;
             audioElem.play().catch(() => {});
@@ -606,8 +1009,8 @@
                 try { retornoSourceNode.disconnect(); } catch (e) {}
             }
             retornoSourceNode = audioCtx.createMediaStreamSource(remoteStream);
-            retornoSourceNode.connect(retornoGainNode);
-            actualizarVolumenRetorno();
+            retornoSourceNode.connect(ifbGateGainNode);
+            aplicarEstadoRutasAudio();
 
             document.getElementById('mic-panel').classList.add('show');
             document.getElementById('btn-refresh').classList.add('show');
@@ -627,7 +1030,12 @@
                 }, 1000);
             }
 
-            abrirCanalControl();
+            // Abrimos/sincronizamos canal de datos ahora que el canal móvil ya está asignado en el Estudio
+            abrirCanalControl({
+                command: 'set_return_mode',
+                unitId: UNIT_ID,
+                mode: obtenerModoParaEstudio()
+            });
 
             remoteStream.getAudioTracks().forEach(t => {
                 t.onended = () => {
@@ -699,7 +1107,13 @@
         }
         if (activeCall) { try { activeCall.close(); } catch (e) {} activeCall = null; }
         if (controlConn) { try { controlConn.close(); } catch (e) {} controlConn = null; }
+        controlConnConnecting = false;
         if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+
+        if (retornoSourceNode) {
+            try { retornoSourceNode.disconnect(); } catch (e) {}
+            retornoSourceNode = null;
+        }
 
         document.getElementById('main-btn').innerHTML = '<i class="fas fa-satellite-dish"></i> ESTABLECER ENLACE';
         document.getElementById('main-btn').classList.remove('live');
@@ -711,7 +1125,6 @@
         actualizarTallyEstudio(false, null);
     }
 
-    // Refresca la señalización y el canal de control sin cortar el audio ni recargar la página
     function refrescarEnlaceMovil(esManual = false) {
         if (!isDesiredActive) return;
         const btn = document.getElementById('btn-refresh');
@@ -745,10 +1158,10 @@
             programarReconexion(300);
         }
 
-        abrirCanalControl({
+        enviarComandoControl({
             command: 'sync_reporter',
             unitId: UNIT_ID,
-            mode: currentReturnMode,
+            mode: obtenerModoParaEstudio(),
             name: document.getElementById('reporter-name').value.trim()
         });
 
@@ -774,7 +1187,7 @@
         btn.classList.toggle('muted', isMicMuted);
     }
 
-    // Vigilante continuo para conexiones largas (1.5+ horas) y detección de congelación de paquetes
+    // Vigilante continuo de paquetes RTP para sesiones largas (horas)
     setInterval(async () => {
         if (!isDesiredActive) return;
 
@@ -785,16 +1198,18 @@
         if (isConnected && activeCall && activeCall.peerConnection) {
             try {
                 const stats = await activeCall.peerConnection.getStats();
-                let bytes = 0;
+                let totalBytes = 0;
                 stats.forEach(r => {
-                    if (r.type === 'inbound-rtp' && r.kind === 'audio') bytes += (r.bytesReceived || 0);
+                    if ((r.type === 'inbound-rtp' || r.type === 'outbound-rtp') && (r.kind === 'audio' || r.mediaType === 'audio')) {
+                        totalBytes += (r.bytesReceived || 0) + (r.bytesSent || 0);
+                    }
                 });
-                if (bytes > lastBytesReceived) {
-                    lastBytesReceived = bytes;
+                if (totalBytes > lastBytesFlow) {
+                    lastBytesFlow = totalBytes;
                     stalledCount = 0;
                 } else {
                     stalledCount++;
-                    if (stalledCount >= 3) {
+                    if (stalledCount >= 4) {
                         stalledCount = 0;
                         caidaDeEnlaceTemporal();
                     }
@@ -820,28 +1235,66 @@
         }
     });
 
-    function iniciarVisualizadores() {
+    // =========================================================================
+    // PUERTA ANTI-ECO LOCAL (IFB) + VISUALIZADOR REAL DE LA SALIDA ACTIVA
+    // =========================================================================
+    function iniciarVisualizadoresYAntiEco() {
         visualLoopRunning = true;
         const canvas = document.getElementById('vu-retorno');
         const ctx = canvas.getContext('2d');
         const micBar = document.getElementById('mic-vu-bar');
 
-        const retData = new Uint8Array(128);
-        const micData = new Float32Array(256);
+        const outFreqData = new Uint8Array(128);
+        const micTimeData = new Float32Array(256);
 
         function draw() {
             requestAnimationFrame(draw);
 
             if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
                 canvas.width = canvas.clientWidth || 300;
-                canvas.height = canvas.clientHeight || 54;
+                canvas.height = canvas.clientHeight || 52;
             }
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            if (isConnected && retornoAnalyzer) {
-                retornoAnalyzer.getByteFrequencyData(retData);
-                const barWidth = canvas.width / retData.length;
+            // 1. Medición en 0 ms del micrófono propio + Puerta Anti-Eco IFB en modo 'SIN MI VOZ'
+            let micRms = 0;
+            if (micAnalyzer && !isMicMuted && isDesiredActive) {
+                micAnalyzer.getFloatTimeDomainData(micTimeData);
+                let peak = 0;
+                let sumSq = 0;
+                for (let i = 0; i < micTimeData.length; i++) {
+                    const sample = micTimeData[i];
+                    const abs = Math.abs(sample);
+                    if (abs > peak) peak = abs;
+                    sumSq += sample * sample;
+                }
+                micRms = Math.sqrt(sumSq / micTimeData.length);
+                const pct = Math.min(100, Math.max(0, ((20 * Math.log10(peak || 0.00001) + 50) / 50) * 100));
+                micBar.style.width = pct + '%';
+            } else {
+                micBar.style.width = '0%';
+            }
+
+            if (audioCtx && ifbGateGainNode && currentReturnMode === 'n1' && antiEchoLocal) {
+                if (micRms > 0.014 && !isMicMuted) {
+                    // Mantiene bloqueado el retorno durante la voz + ~320 ms de cola de red para cortar todo eco propio
+                    ifbHoldFrames = 20;
+                } else if (ifbHoldFrames > 0) {
+                    ifbHoldFrames--;
+                }
+
+                if (ifbHoldFrames > 0) {
+                    ifbGateGainNode.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.008);
+                } else {
+                    ifbGateGainNode.gain.setTargetAtTime(1.0, audioCtx.currentTime, 0.12);
+                }
+            }
+
+            // 2. El analizador superior dibuja EXACTAMENTE el audio que sale hacia tus auriculares/conector
+            if (headphoneAnalyzer && isDesiredActive) {
+                headphoneAnalyzer.getByteFrequencyData(outFreqData);
+                const barWidth = canvas.width / outFreqData.length;
                 let grad = ctx.createLinearGradient(0, canvas.height, 0, 0);
                 grad.addColorStop(0, '#00ffaa');
                 grad.addColorStop(0.7, '#ffaa00');
@@ -849,24 +1302,11 @@
                 ctx.fillStyle = grad;
 
                 let x = 0;
-                for (let i = 0; i < retData.length; i++) {
-                    const barHeight = (retData[i] / 255) * canvas.height;
+                for (let i = 0; i < outFreqData.length; i++) {
+                    const barHeight = (outFreqData[i] / 255) * canvas.height;
                     ctx.fillRect(x, canvas.height - barHeight, Math.max(1, barWidth - 1), barHeight);
                     x += barWidth;
                 }
-            }
-
-            if (micAnalyzer && !isMicMuted && isDesiredActive) {
-                micAnalyzer.getFloatTimeDomainData(micData);
-                let peak = 0;
-                for (let i = 0; i < micData.length; i++) {
-                    const a = Math.abs(micData[i]);
-                    if (a > peak) peak = a;
-                }
-                const pct = Math.min(100, Math.max(0, ((20 * Math.log10(peak || 0.00001) + 50) / 50) * 100));
-                micBar.style.width = pct + '%';
-            } else {
-                micBar.style.width = '0%';
             }
         }
         draw();
