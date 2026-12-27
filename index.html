@@ -3,41 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MAITINO | UNIDAD MÓVIL PRO</title>
+    <title>MAITINO | UNIDAD MÓVIL PRO (1-6 + CUE RADIO)</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
-        :root { --bg: #030305; --panel: #121216; --accent: #00ffaa; --danger: #ff1a1a; --warning: #ffb300; --border: rgba(255,255,255,0.1); }
+        :root { --bg: #030305; --panel: #121216; --accent: #00ffaa; --danger: #ff1a1a; --warning: #ffb300; --cue: #ff9800; --info: #00b3ff; --border: rgba(255,255,255,0.1); }
         * { box-sizing: border-box; }
         body { background: var(--bg); color: #fff; font-family: 'Inter', sans-serif; margin: 0; padding: 16px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; justify-content: center; overflow-x: hidden; overflow-y: auto; }
         
-        .unit-card { background: var(--panel); border: 1px solid var(--border); border-radius: 30px; padding: 22px; width: 100%; max-width: 420px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        /* Tarjeta ampliada para alojar cómodamente los 6 canales y el sistema CUE / Receptor */
+        .unit-card { background: var(--panel); border: 1px solid var(--border); border-radius: 28px; padding: 24px; width: 100%; max-width: 510px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.55); }
         
-        .top-status-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; background: rgba(0,0,0,0.35); padding: 8px 14px; border-radius: 14px; border: 1px solid var(--border); }
-        .status-left { display: flex; align-items: center; }
+        .top-status-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; background: rgba(0,0,0,0.35); padding: 9px 14px; border-radius: 14px; border: 1px solid var(--border); }
+        .status-left { display: flex; align-items: center; min-width: 0; }
         .status-light { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #333; margin-right: 8px; transition: 0.3s; flex-shrink: 0; }
         .status-light.active { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
         .status-light.connecting { background: var(--warning); box-shadow: 0 0 10px var(--warning); }
+        .status-light.cue-on { background: var(--cue); box-shadow: 0 0 10px var(--cue); }
         .status-light.error { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
-        .status-text { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.5px; color: #aaa; font-weight: 800; text-align: left; }
+        .status-text { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1.4px; color: #aaa; font-weight: 800; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+        .badges-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
         .tally-badge { font-size: 0.6rem; font-weight: 800; padding: 4px 8px; border-radius: 6px; background: #222; color: #666; border: 1px solid #333; letter-spacing: 1px; white-space: nowrap; }
         .tally-badge.on-air { background: rgba(0, 255, 170, 0.15); color: var(--accent); border-color: var(--accent); }
         .tally-badge.muted { background: rgba(255, 26, 26, 0.18); color: var(--danger); border-color: var(--danger); }
+        .tally-badge.cue-badge { background: rgba(255, 179, 0, 0.2); color: var(--warning); border-color: var(--warning); box-shadow: 0 0 8px rgba(255,179,0,0.25); }
 
         .vu-meter { background: #000; border-radius: 12px; padding: 10px 12px; margin: 10px 0; border: 1px solid var(--border); }
         .vu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
-        .audio-label { font-size: 0.58rem; color: var(--accent); font-weight: bold; letter-spacing: 0.5px; }
-        .timer-label { font-size: 0.65rem; color: #888; font-weight: 700; font-variant-numeric: tabular-nums; }
-        canvas#vu-retorno { width: 100%; height: 52px; display: block; }
+        .audio-label { font-size: 0.58rem; color: var(--accent); font-weight: bold; letter-spacing: 0.5px; text-align: left; }
+        .timer-label { font-size: 0.68rem; color: #888; font-weight: 700; font-variant-numeric: tabular-nums; }
+        canvas#vu-retorno { width: 100%; height: 56px; display: block; }
         .mic-vu-wrap { margin-top: 8px; display: flex; align-items: center; gap: 8px; }
-        .mic-vu-label { font-size: 0.55rem; color: #888; font-weight: bold; width: 52px; text-align: left; }
+        .mic-vu-label { font-size: 0.56rem; color: #888; font-weight: bold; width: 58px; text-align: left; }
         .mic-vu-track { flex: 1; height: 6px; background: #111; border-radius: 3px; overflow: hidden; border: 1px solid #222; }
         .mic-vu-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #00ffaa, #ffb300, #ff1a1a); transition: width 0.05s linear; }
 
-        /* Configuración de Canal, Nombre y Dispositivos Físicos E/S */
-        .unit-setup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-        .unit-input, .unit-select { width: 100%; background: #08080c; color: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.7rem; font-family: 'Inter', sans-serif; outline: none; }
+        /* Selector rápido de las 6 Unidades Móviles + Nombre */
+        .slots-box { background: rgba(0,0,0,0.32); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 10px; text-align: left; }
+        .slots-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+        .slots-title { font-size: 0.58rem; color: #999; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; }
+        .slots-grid { display: grid; grid-template-columns: 1.25fr repeat(6, 1fr); gap: 5px; margin-bottom: 8px; }
+        .slot-pill { background: #181820; color: #888; border: 1px solid #2c2c36; border-radius: 8px; padding: 7px 2px; font-size: 0.63rem; font-weight: 800; cursor: pointer; text-align: center; transition: 0.18s; user-select: none; }
+        .slot-pill:hover { border-color: rgba(255,255,255,0.25); color: #ddd; }
+        .slot-pill.active { background: rgba(0,255,170,0.16); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 8px rgba(0,255,170,0.18); }
+        .slot-pill.disabled { opacity: 0.45; pointer-events: none; }
+
+        .unit-setup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .unit-input, .unit-select { width: 100%; background: #08080c; color: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.72rem; font-family: 'Inter', sans-serif; outline: none; }
         .unit-input:focus, .unit-select:focus { border-color: var(--accent); }
 
         .io-box { background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 10px; text-align: left; }
@@ -46,22 +59,32 @@
         .btn-scan-io { background: #1c1c24; color: var(--accent); border: 1px solid #333; border-radius: 6px; padding: 3px 8px; font-size: 0.58rem; font-weight: 700; cursor: pointer; }
         .io-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
         .io-row:last-child { margin-bottom: 0; }
-        .io-tag { font-size: 0.58rem; color: #888; font-weight: 700; width: 48px; flex-shrink: 0; }
+        .io-tag { font-size: 0.58rem; color: #888; font-weight: 700; width: 54px; flex-shrink: 0; }
 
-        /* Selector de 3 Modos Reales de Salida en Auriculares */
+        /* Selector de 4 Modos Reales de Salida (incluye CUE RADIO / RECEPTOR EN VIVO) */
         .return-mode-box { background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 12px; text-align: left; }
         .return-mode-title { font-size: 0.58rem; color: #999; text-transform: uppercase; font-weight: 800; letter-spacing: 1px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-        .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .btn-mode { background: #18181e; color: #888; border: 1px solid #2c2c34; border-radius: 10px; padding: 9px 4px; font-size: 0.62rem; font-weight: 800; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
-        .btn-mode small { font-size: 0.52rem; font-weight: 500; opacity: 0.85; line-height: 1.1; }
+        .mode-switch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .btn-mode { background: #18181e; color: #888; border: 1px solid #2c2c34; border-radius: 10px; padding: 9px 4px; font-size: 0.6rem; font-weight: 800; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+        .btn-mode small { font-size: 0.5rem; font-weight: 500; opacity: 0.85; line-height: 1.1; }
         .btn-mode.active { background: rgba(0, 255, 170, 0.14); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px rgba(0,255,170,0.18); }
+        .btn-mode.cue-radio-btn.active { background: rgba(255, 179, 0, 0.18); color: var(--warning); border-color: var(--warning); box-shadow: 0 0 10px rgba(255,179,0,0.25); }
 
-        .anti-echo-bar { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.03); padding: 6px 10px; border-radius: 8px; border: 1px dashed #2b2b35; font-size: 0.6rem; color: #aaa; }
+        .anti-echo-bar { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.03); padding: 6px 10px; border-radius: 8px; border: 1px dashed #2b2b35; font-size: 0.6rem; color: #aaa; gap: 6px; }
         .anti-echo-bar.hidden { display: none; }
-        .btn-mini-toggle { background: #252530; color: #999; border: 1px solid #3a3a48; border-radius: 6px; padding: 3px 8px; font-size: 0.58rem; font-weight: 800; cursor: pointer; }
+        .btn-mini-toggle { background: #252530; color: #999; border: 1px solid #3a3a48; border-radius: 6px; padding: 3px 8px; font-size: 0.58rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
         .btn-mini-toggle.on { background: rgba(0,255,170,0.16); color: var(--accent); border-color: var(--accent); }
 
-        .btn-link { background: var(--accent); color: #000; border: none; padding: 18px; border-radius: 18px; width: 100%; font-weight: 900; font-size: 1.05rem; cursor: pointer; transition: 0.25s; display: flex; align-items: center; justify-content: center; gap: 12px; }
+        /* Barra de CUE Radio Independiente (Funciona tanto desconectado como en conexión) */
+        .cue-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+        .btn-cue-radio { flex: 1; background: #1a1814; color: var(--warning); border: 1px solid rgba(255,179,0,0.4); border-radius: 14px; padding: 12px 10px; font-size: 0.74rem; font-weight: 900; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-cue-radio:hover { background: rgba(255,179,0,0.1); border-color: var(--warning); }
+        .btn-cue-radio.active { background: var(--warning); color: #000; border-color: var(--warning); box-shadow: 0 0 14px rgba(255,179,0,0.45); }
+
+        .btn-cue-pfl { background: #181a22; color: #aaa; border: 1px solid #333; border-radius: 14px; padding: 12px 14px; font-size: 0.72rem; font-weight: 900; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+        .btn-cue-pfl.active { background: var(--info); color: #000; border-color: var(--info); box-shadow: 0 0 12px rgba(0,179,255,0.45); }
+
+        .btn-link { background: var(--accent); color: #000; border: none; padding: 17px; border-radius: 18px; width: 100%; font-weight: 900; font-size: 1.05rem; cursor: pointer; transition: 0.25s; display: flex; align-items: center; justify-content: center; gap: 12px; }
         .btn-link.live { background: var(--danger); color: #fff; box-shadow: 0 0 20px rgba(255, 26, 26, 0.4); }
 
         .btn-refresh { display: none; margin-top: 8px; width: 100%; background: #181a20; color: var(--accent); border: 1px solid rgba(0,255,170,0.35); border-radius: 12px; padding: 10px; font-size: 0.7rem; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
@@ -76,12 +99,17 @@
         .slider-group { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 0.63rem; color: #aaa; gap: 8px; transition: opacity 0.2s; }
         .slider-group:last-child { margin-bottom: 0; }
         .slider-group.dimmed { opacity: 0.35; pointer-events: none; }
-        .slider-label { width: 92px; text-align: left; font-weight: 700; }
+        .slider-label { width: 96px; text-align: left; font-weight: 700; }
         input[type="range"] { -webkit-appearance: none; flex: 1; height: 4px; background: #333; border-radius: 2px; outline: none; }
         input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; background: var(--accent); border-radius: 50%; cursor: pointer; }
-        .slider-val { width: 38px; text-align: right; color: var(--accent); font-weight: bold; font-size: 0.63rem; }
+        .slider-val { width: 40px; text-align: right; color: var(--accent); font-weight: bold; font-size: 0.63rem; }
 
-        .info-box { margin-top: 12px; font-size: 0.66rem; color: #666; text-align: left; background: rgba(0,0,0,0.25); padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); line-height: 1.5; }
+        .info-box { margin-top: 12px; font-size: 0.66rem; color: #666; text-align: left; background: rgba(0,0,0,0.25); padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border); line-height: 1.55; }
+
+        @media (max-width: 440px) {
+            .mode-switch { grid-template-columns: repeat(2, 1fr); }
+            .unit-setup-row { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -92,7 +120,10 @@
             <span id="light" class="status-light"></span>
             <span id="status" class="status-text">Sistema Listo</span>
         </div>
-        <span id="studio-tally" class="tally-badge">OFFLINE</span>
+        <div class="badges-right">
+            <span id="cue-tally" class="tally-badge" style="display:none;">CUE RADIO</span>
+            <span id="studio-tally" class="tally-badge">OFFLINE</span>
+        </div>
     </div>
 
     <div class="vu-meter">
@@ -107,19 +138,38 @@
         </div>
     </div>
 
-    <!-- Bombeo interno del stream entrante y etapa dedicada de salida física (setSinkId) -->
+    <!-- Streams entrantes ocultos (Retorno N-1/Máster, Señal CUE Radio Antena y Salida Física setSinkId) -->
     <audio id="retorno-audio" autoplay playsinline muted></audio>
+    <audio id="cue-radio-audio" autoplay playsinline muted></audio>
     <audio id="master-output-el" autoplay playsinline></audio>
 
-    <div class="unit-setup-row">
-        <select id="slot-select" class="unit-select" onchange="guardarPreferencias()">
-            <option value="0">Canal: Automático (1-4)</option>
-            <option value="1">Forzar Móvil 1</option>
-            <option value="2">Forzar Móvil 2</option>
-            <option value="3">Forzar Móvil 3</option>
-            <option value="4">Forzar Móvil 4</option>
-        </select>
-        <input type="text" id="reporter-name" class="unit-input" placeholder="Nombre (ej. Calle 1)" maxlength="20" oninput="enviarNombreEnVivo()">
+    <!-- Selección directa de las 6 Unidades Móviles del Transmisor -->
+    <div class="slots-box">
+        <div class="slots-header">
+            <span class="slots-title"><i class="fas fa-broadcast-tower"></i> Unidad Móvil Destino (Canales 1 a 6)</span>
+            <span id="slot-active-indicator" style="font-size:0.58rem; color:var(--accent); font-weight:800;">AUTO (1-6)</span>
+        </div>
+        <div class="slots-grid" id="slots-pill-grid">
+            <div class="slot-pill active" data-slot="0" onclick="seleccionarSlotBoton(0)">AUTO</div>
+            <div class="slot-pill" data-slot="1" onclick="seleccionarSlotBoton(1)">M1</div>
+            <div class="slot-pill" data-slot="2" onclick="seleccionarSlotBoton(2)">M2</div>
+            <div class="slot-pill" data-slot="3" onclick="seleccionarSlotBoton(3)">M3</div>
+            <div class="slot-pill" data-slot="4" onclick="seleccionarSlotBoton(4)">M4</div>
+            <div class="slot-pill" data-slot="5" onclick="seleccionarSlotBoton(5)">M5</div>
+            <div class="slot-pill" data-slot="6" onclick="seleccionarSlotBoton(6)">M6</div>
+        </div>
+        <div class="unit-setup-row">
+            <select id="slot-select" class="unit-select" onchange="sincronizarSelectSlot()">
+                <option value="0">Canal: Automático (1-6)</option>
+                <option value="1">Forzar Móvil 1</option>
+                <option value="2">Forzar Móvil 2</option>
+                <option value="3">Forzar Móvil 3</option>
+                <option value="4">Forzar Móvil 4</option>
+                <option value="5">Forzar Móvil 5</option>
+                <option value="6">Forzar Móvil 6</option>
+            </select>
+            <input type="text" id="reporter-name" class="unit-input" placeholder="Nombre (ej. Calle 1)" maxlength="22" oninput="enviarNombreEnVivo()">
+        </div>
     </div>
 
     <!-- Selector de Entrada y Salida Física del Conector / Auriculares -->
@@ -142,23 +192,27 @@
         </div>
     </div>
 
-    <!-- 3 Modos Reales y Separados de Salida de Monitoreo -->
+    <!-- 4 Modos de Escucha: SIN MI VOZ (N-1), SOLO UNIDAD, MÁSTER y CUE RADIO (Antena Receptor) -->
     <div class="return-mode-box">
         <div class="return-mode-title">
-            <span><i class="fas fa-sliders-h"></i> Qué escuchas por la Salida</span>
+            <span><i class="fas fa-sliders-h"></i> Qué escuchas por tus Auriculares</span>
         </div>
         <div class="mode-switch">
             <button type="button" class="btn-mode active" id="mode-n1" onclick="cambiarModoRetorno('n1')">
                 <span>SIN MI VOZ</span>
-                <small>Estudio · 0 Eco</small>
+                <small>Estudio · N-1</small>
             </button>
             <button type="button" class="btn-mode" id="mode-local" onclick="cambiarModoRetorno('local')">
                 <span>SOLO UNIDAD</span>
-                <small>No Máster · 0ms</small>
+                <small>Mi Mic · 0ms</small>
             </button>
             <button type="button" class="btn-mode" id="mode-master" onclick="cambiarModoRetorno('master')">
                 <span>MÁSTER</span>
-                <small>Todo + Mi Voz</small>
+                <small>Mesa + Mi Voz</small>
+            </button>
+            <button type="button" class="btn-mode cue-radio-btn" id="mode-cueradio" onclick="cambiarModoRetorno('cueradio')" title="Escucha exactamente la señal en directo de la antena de Radio Maitino igual que el receptor">
+                <span>CUE RADIO</span>
+                <small>Antena Directo</small>
             </button>
         </div>
 
@@ -168,8 +222,18 @@
         </div>
     </div>
 
+    <!-- Botones de CUE Radio (Receptor integrado) y CUE Pre-escucha Local -->
+    <div class="cue-bar">
+        <button type="button" class="btn-cue-radio" id="btn-cue-radio" onclick="alternarCueRadio()" title="Sintoniza la emisión en el aire del transmisor (funciona tanto sin conectar como estando conectado)">
+            <i class="fas fa-headphones-alt"></i> <span id="cue-radio-text">ESCUCHAR CUE RADIO (ANTENA)</span>
+        </button>
+        <button type="button" class="btn-cue-pfl" id="btn-cue-local" onclick="alternarCueLocalMic()" title="Pre-escucha rápida (CUE) de tu propio micrófono en auriculares para comprobar tu voz">
+            <i class="fas fa-assistive-listening-systems"></i> CUE MIC
+        </button>
+    </div>
+
     <button class="btn-link" id="main-btn" onclick="alternarConexion()">
-        <i class="fas fa-satellite-dish"></i> ESTABLECER ENLACE
+        <i class="fas fa-satellite-dish"></i> ESTABLECER ENLACE MÓVIL
     </button>
 
     <button class="btn-refresh" id="btn-refresh" onclick="refrescarEnlaceMovil(true)">
@@ -186,29 +250,31 @@
         </div>
 
         <div class="slider-group" id="row-vol-retorno">
-            <span class="slider-label">VOL. ESTUDIO</span>
+            <span class="slider-label">VOL. ESTUDIO/CUE</span>
             <input type="range" id="vol-retorno" min="0" max="1.5" step="0.05" value="0.9" oninput="actualizarVolumenRetorno()">
             <span class="slider-val" id="vol-ret-val">90%</span>
         </div>
 
         <div class="slider-group dimmed" id="row-vol-local">
-            <span class="slider-label">VOL. UNIDAD</span>
+            <span class="slider-label">VOL. CUE MIC</span>
             <input type="range" id="vol-local" min="0" max="1.5" step="0.05" value="0.85" oninput="actualizarVolumenLocal()">
             <span class="slider-val" id="vol-loc-val">85%</span>
         </div>
     </div>
 
     <div class="info-box">
-        <div><i class="fas fa-server"></i> <b id="host-info">Host: maitino-studio-host-v2</b></div>
-        <div><i class="fas fa-wave-square"></i> <b id="mode-info">Salida: Estudio sin retorno de mi voz</b></div>
+        <div><i class="fas fa-server"></i> <b id="host-info">Host: maitino-studio-host-v2 (Canales 1-6)</b></div>
+        <div><i class="fas fa-wave-square"></i> <b id="mode-info">Salida: Estudio sin retorno de mi voz (N-1)</b></div>
         <div><i class="fas fa-headphones"></i> <b id="sink-info">Audio: Salida predeterminada del sistema</b></div>
     </div>
 </div>
 
 <script>
+    // MISMOS IDs Y SERVIDORES EXACTOS DEL TRANSMISOR Y RECEPTOR
     const PRIVATE_HOST_ID = 'maitino-studio-host-v2';
     const PUBLIC_HOST_ID = 'maitino-studio-host';
     const PRIVATE_SERVER = 'maitino-peer-server.onrender.com';
+    const NUM_MOVILES = 6;
 
     const ICE_CONFIG = {
         iceServers: [
@@ -222,19 +288,22 @@
     const UNIT_ID = sessionStorage.getItem('maitino_unit_id') || ('mov-' + Math.random().toString(36).substring(2, 10));
     sessionStorage.setItem('maitino_unit_id', UNIT_ID);
 
-    // Nodos del motor de audio separado (Envío a Estudio vs Salida Física Local)
+    // Nodos del motor de audio separado (Envío HQ a Estudio vs Matriz de Escucha/CUE Local)
     let audioCtx = null;
     let rawMicStream = null;
-    let micSourceNode = null, micGainNode = null, micAnalyzer = null, micOutDest = null;
+    let micSourceNode = null, micHpfNode = null, micGainNode = null, micAnalyzer = null, micOutDest = null;
+    let cuePflPreGainNode = null;     // Permite oír tu propio mic en CUE incluso con MIC CERRADO al aire
 
-    // Rutas independientes de salida de auriculares / conector externo
+    // Rutas independientes de salida hacia auriculares
     let retornoSourceNode = null;
-    let ifbGateGainNode = null;       // Bloquea el propio eco devuelto al hablar
-    let retornoModeGainNode = null;   // 1 en 'n1'/'master', 0 estricto en 'local' (No Máster)
-    let retornoVolGainNode = null;    // Slider VOL. ESTUDIO
+    let cueRadioSourceNode = null;
+    let ifbGateGainNode = null;       // Bloquea el propio eco devuelto al hablar en N-1
+    let retornoModeGainNode = null;   // Retorno de móvil desde Estudio (N-1 o Máster)
+    let cueRadioModeGainNode = null;  // Señal directa de Antena / Receptor (CUE RADIO)
+    let retornoVolGainNode = null;    // Slider VOL. ESTUDIO/CUE
 
-    let sidetoneModeGainNode = null;  // 1 en 'local' (Solo Unidad 0ms), 0 en 'n1'/'master'
-    let sidetoneVolGainNode = null;   // Slider VOL. UNIDAD
+    let sidetoneModeGainNode = null;  // 1 en 'local' o CUE MIC activo
+    let sidetoneVolGainNode = null;   // Slider VOL. CUE MIC
 
     let headphoneOutBus = null;
     let headphoneLimiter = null;
@@ -242,7 +311,7 @@
     let headphoneElementDest = null;
     let usingElementSink = false;
 
-    // Conectividad P2P y sincronización fiable con el Estudio
+    // Conectividad P2P Principal (Unidad Móvil 1..6)
     let peer = null;
     let activeCall = null;
     let controlConn = null;
@@ -250,13 +319,26 @@
     let syncAckInterval = null;
     let studioAckReceived = false;
 
+    // Conectividad P2P CUE RADIO (Receptor integrado idéntico al receptor de oyentes)
+    let cuePeer = null;
+    let cueCall = null;
+    let cueDataConn = null;
+    let isCueRadioDesired = false;
+    let isCueRadioConnected = false;
+    let cueUsingBackupPublic = false;
+    let cueFailCount = 0;
+    let cueReconnectTimer = null;
+
+    let isCueLocalMicActive = false;
+
     let usingBackupPublic = false;
     let privateFailCount = 0;
 
     let isDesiredActive = false;
     let isConnected = false;
     let isMicMuted = false;
-    let currentReturnMode = 'n1'; // 'n1' | 'local' | 'master'
+    let currentReturnMode = 'n1'; // 'n1' | 'local' | 'master' | 'cueradio'
+    let previousNonCueMode = 'n1';
     let antiEchoLocal = true;
     let ifbHoldFrames = 0;
     let assignedSlot = null;
@@ -271,7 +353,40 @@
     let stalledCount = 0;
     let visualLoopRunning = false;
 
-    // Restaurar preferencias guardadas
+    // =========================================================================
+    // GESTIÓN DE LOS 6 CANALES MÓVILES Y PREFERENCIAS
+    // =========================================================================
+    function actualizarPillsSlot(val) {
+        const num = parseInt(val, 10) || 0;
+        document.querySelectorAll('#slots-pill-grid .slot-pill').forEach(el => {
+            const s = parseInt(el.getAttribute('data-slot'), 10);
+            el.classList.toggle('active', s === num);
+        });
+        const lbl = document.getElementById('slot-active-indicator');
+        if (lbl) lbl.innerText = num === 0 ? 'AUTO (1-6)' : `MÓVIL ${num}`;
+    }
+
+    function seleccionarSlotBoton(slotNum) {
+        if (isDesiredActive) return;
+        const sel = document.getElementById('slot-select');
+        sel.value = String(slotNum);
+        actualizarPillsSlot(slotNum);
+        guardarPreferencias();
+    }
+
+    function sincronizarSelectSlot() {
+        const val = parseInt(document.getElementById('slot-select').value, 10) || 0;
+        actualizarPillsSlot(val);
+        guardarPreferencias();
+    }
+
+    function setSlotsBloqueados(bloqueado) {
+        document.getElementById('slot-select').disabled = bloqueado;
+        document.querySelectorAll('#slots-pill-grid .slot-pill').forEach(el => {
+            el.classList.toggle('disabled', bloqueado);
+        });
+    }
+
     (function cargarPreferencias() {
         try {
             const savedName = localStorage.getItem('maitino_mov_name');
@@ -279,7 +394,10 @@
             const savedMode = localStorage.getItem('maitino_mov_retmode');
             const savedAntiEcho = localStorage.getItem('maitino_mov_antiecho');
             if (savedName) document.getElementById('reporter-name').value = savedName;
-            if (savedSlot) document.getElementById('slot-select').value = savedSlot;
+            if (savedSlot && parseInt(savedSlot, 10) >= 0 && parseInt(savedSlot, 10) <= NUM_MOVILES) {
+                document.getElementById('slot-select').value = savedSlot;
+                actualizarPillsSlot(savedSlot);
+            }
             if (savedAntiEcho !== null) {
                 antiEchoLocal = savedAntiEcho === '1';
                 actualizarBotonAntiEcho();
@@ -294,7 +412,9 @@
         try {
             localStorage.setItem('maitino_mov_name', document.getElementById('reporter-name').value.trim());
             localStorage.setItem('maitino_mov_slot', document.getElementById('slot-select').value);
-            localStorage.setItem('maitino_mov_retmode', currentReturnMode);
+            if (currentReturnMode !== 'cueradio') {
+                localStorage.setItem('maitino_mov_retmode', currentReturnMode);
+            }
             localStorage.setItem('maitino_mov_antiecho', antiEchoLocal ? '1' : '0');
         } catch (e) {}
     }
@@ -369,32 +489,44 @@
     }
     actualizarListaDispositivos();
 
-    // Cambia el micrófono o conector de entrada en caliente SIN cortar la llamada con el Estudio
+    function obtenerConstraintsMicLimpio(deviceId) {
+        const c = {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+            googEchoCancellation: false,
+            googAutoGainControl: false,
+            googNoiseSuppression: false,
+            googHighpassFilter: false,
+            sampleRate: 48000,
+            channelCount: { ideal: 1 }
+        };
+        if (deviceId && deviceId !== 'default') {
+            c.deviceId = { exact: deviceId };
+        }
+        return c;
+    }
+
     async function cambiarEntradaMic() {
         const deviceId = document.getElementById('input-device-select').value;
         try { localStorage.setItem('maitino_mic_id', deviceId); } catch (e) {}
 
-        if (!audioCtx) return;
+        if (!audioCtx || !micHpfNode) return;
         try {
-            const audioConstraints = {
-                echoCancellation: false,
-                noiseSuppression: false,
-                autoGainControl: false,
-                sampleRate: 48000,
-                channelCount: 1
-            };
-            if (deviceId && deviceId !== 'default') {
-                audioConstraints.deviceId = { exact: deviceId };
-            }
-
             let nuevoStream;
             try {
-                nuevoStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints });
+                nuevoStream = await navigator.mediaDevices.getUserMedia({ audio: obtenerConstraintsMicLimpio(deviceId) });
             } catch (err) {
                 nuevoStream = await navigator.mediaDevices.getUserMedia({
                     audio: deviceId && deviceId !== 'default' ? { deviceId: { ideal: deviceId } } : true
                 });
             }
+
+            nuevoStream.getAudioTracks().forEach(t => {
+                if (t.applyConstraints) {
+                    t.applyConstraints({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }).catch(() => {});
+                }
+            });
 
             if (micSourceNode) {
                 try { micSourceNode.disconnect(); } catch (e) {}
@@ -405,14 +537,13 @@
 
             rawMicStream = nuevoStream;
             micSourceNode = audioCtx.createMediaStreamSource(rawMicStream);
-            micSourceNode.connect(micGainNode);
+            micSourceNode.connect(micHpfNode);
             actualizarGananciaMic();
         } catch (e) {
             console.warn("No se pudo cambiar la entrada:", e);
         }
     }
 
-    // Saca el audio de salida hacia los auriculares, interfaz USB o altavoz elegido (setSinkId)
     async function cambiarSalidaAudio() {
         const sel = document.getElementById('output-device-select');
         const sinkId = sel.value || 'default';
@@ -459,7 +590,7 @@
     }
 
     // =========================================================================
-    // CONTROL DE MODOS DE ESCUCHA SEPARADOS (SIN MI VOZ / SOLO UNIDAD / MÁSTER)
+    // CONTROL DE MODOS DE ESCUCHA Y SISTEMA CUE RADIO / CUE MIC
     // =========================================================================
     function actualizarBotonAntiEcho() {
         const btn = document.getElementById('btn-antiecho');
@@ -476,58 +607,74 @@
     }
 
     function aplicarEstadoRutasAudio() {
-        if (!audioCtx || !retornoModeGainNode || !sidetoneModeGainNode || !ifbGateGainNode) return;
+        if (!audioCtx || !retornoModeGainNode || !sidetoneModeGainNode || !ifbGateGainNode || !cueRadioModeGainNode) return;
         const now = audioCtx.currentTime;
 
-        if (currentReturnMode === 'local') {
-            // SOLO UNIDAD: Corta al 100% el Máster del estudio y deja únicamente el monitor local propio (0 ms)
+        const escucharLocalMic = (currentReturnMode === 'local') || isCueLocalMicActive;
+
+        if (currentReturnMode === 'cueradio') {
+            // CUE RADIO: Escucha la emisión en vivo de la Antena (igual que un Receptor)
             retornoModeGainNode.gain.setTargetAtTime(0.0, now, 0.015);
+            cueRadioModeGainNode.gain.setTargetAtTime(1.0, now, 0.015);
+            sidetoneModeGainNode.gain.setTargetAtTime(isCueLocalMicActive ? 1.0 : 0.0, now, 0.015);
+            ifbGateGainNode.gain.setTargetAtTime(1.0, now, 0.015);
+        } else if (currentReturnMode === 'local') {
+            // SOLO UNIDAD: Corta retorno de estudio y escucha solo el propio micrófono a 0ms
+            retornoModeGainNode.gain.setTargetAtTime(0.0, now, 0.015);
+            cueRadioModeGainNode.gain.setTargetAtTime(0.0, now, 0.015);
             sidetoneModeGainNode.gain.setTargetAtTime(1.0, now, 0.015);
             ifbGateGainNode.gain.setTargetAtTime(1.0, now, 0.015);
         } else if (currentReturnMode === 'n1') {
-            // SIN MI VOZ: Escucha al estudio sin retorno propio
-            retornoModeGainNode.gain.setTargetAtTime(1.0, now, 0.015);
-            sidetoneModeGainNode.gain.setTargetAtTime(0.0, now, 0.015);
+            // SIN MI VOZ (N-1): Retorno limpio del estudio sin tu voz
+            retornoModeGainNode.gain.setTargetAtTime(isConnected ? 1.0 : 0.0, now, 0.015);
+            cueRadioModeGainNode.gain.setTargetAtTime((!isConnected && isCueRadioDesired) ? 1.0 : 0.0, now, 0.015);
+            sidetoneModeGainNode.gain.setTargetAtTime(escucharLocalMic ? 1.0 : 0.0, now, 0.015);
             if (!antiEchoLocal) {
                 ifbGateGainNode.gain.setTargetAtTime(1.0, now, 0.02);
             }
         } else {
-            // MÁSTER COMPLETO: Todo el máster continuo + voz propia devuelta
-            retornoModeGainNode.gain.setTargetAtTime(1.0, now, 0.015);
-            sidetoneModeGainNode.gain.setTargetAtTime(0.0, now, 0.015);
+            // MÁSTER COMPLETO DE ESTUDIO
+            retornoModeGainNode.gain.setTargetAtTime(isConnected ? 1.0 : 0.0, now, 0.015);
+            cueRadioModeGainNode.gain.setTargetAtTime((!isConnected && isCueRadioDesired) ? 1.0 : 0.0, now, 0.015);
+            sidetoneModeGainNode.gain.setTargetAtTime(escucharLocalMic ? 1.0 : 0.0, now, 0.015);
             ifbGateGainNode.gain.setTargetAtTime(1.0, now, 0.015);
+        }
+
+        const rowRet = document.getElementById('row-vol-retorno');
+        const rowLoc = document.getElementById('row-vol-local');
+        if (rowRet && rowLoc) {
+            rowRet.classList.toggle('dimmed', currentReturnMode === 'local');
+            rowLoc.classList.toggle('dimmed', !escucharLocalMic);
         }
     }
 
     function aplicarUIModoRetorno(modo) {
-        if (modo !== 'n1' && modo !== 'local' && modo !== 'master') modo = 'n1';
+        if (!['n1', 'local', 'master', 'cueradio'].includes(modo)) modo = 'n1';
+        if (modo !== 'cueradio') previousNonCueMode = modo;
         currentReturnMode = modo;
 
         document.getElementById('mode-n1').classList.toggle('active', modo === 'n1');
         document.getElementById('mode-local').classList.toggle('active', modo === 'local');
         document.getElementById('mode-master').classList.toggle('active', modo === 'master');
+        document.getElementById('mode-cueradio').classList.toggle('active', modo === 'cueradio');
 
         document.getElementById('anti-echo-bar').classList.toggle('hidden', modo !== 'n1');
-
-        const rowRet = document.getElementById('row-vol-retorno');
-        const rowLoc = document.getElementById('row-vol-local');
-        if (rowRet && rowLoc) {
-            rowRet.classList.toggle('dimmed', modo === 'local');
-            rowLoc.classList.toggle('dimmed', modo !== 'local');
-        }
 
         const specLbl = document.getElementById('return-spectrum-label');
         const infoLbl = document.getElementById('mode-info');
 
         if (modo === 'n1') {
-            specLbl.innerText = 'SALIDA · ESTUDIO SIN MI VOZ';
+            specLbl.innerText = 'SALIDA · ESTUDIO SIN MI VOZ (N-1)';
             infoLbl.innerText = 'Salida: Estudio sin retorno de mi voz (0 Eco)';
         } else if (modo === 'local') {
             specLbl.innerText = 'SALIDA · SOLO UNIDAD (NO MÁSTER)';
-            infoLbl.innerText = 'Salida: Solo audio propio de la unidad (Máster cortado)';
-        } else {
+            infoLbl.innerText = 'Salida: Solo audio propio de la unidad (0ms)';
+        } else if (modo === 'master') {
             specLbl.innerText = 'SALIDA · MÁSTER COMPLETO';
             infoLbl.innerText = 'Salida: Máster completo + mi voz devuelta';
+        } else if (modo === 'cueradio') {
+            specLbl.innerText = 'SALIDA · CUE RADIO (EMISIÓN ANTENA EN VIVO)';
+            infoLbl.innerText = 'Salida: Señal directa de Antena Radio Maitino (Modo Receptor)';
         }
 
         aplicarEstadoRutasAudio();
@@ -537,7 +684,20 @@
         return currentReturnMode === 'master' ? 'master' : 'n1';
     }
 
-    function cambiarModoRetorno(modo) {
+    async function cambiarModoRetorno(modo) {
+        if (modo === 'cueradio') {
+            if (!isCueRadioDesired) {
+                await iniciarCueRadioStream();
+            }
+            aplicarUIModoRetorno('cueradio');
+            return;
+        }
+
+        // Si salimos de cueradio mientras estamos enlazados como unidad móvil, cerramos el stream listener extra para ahorrar datos
+        if (isCueRadioDesired && isDesiredActive) {
+            detenerCueRadioStream();
+        }
+
         aplicarUIModoRetorno(modo);
         guardarPreferencias();
 
@@ -550,9 +710,211 @@
         }
     }
 
+    // Botón CUE MIC (Pre-escucha PFL local de tu micrófono, incluso con mic cerrado o antes de salir al aire)
+    async function alternarCueLocalMic() {
+        try {
+            await prepararMotorAudio(true);
+        } catch (e) {
+            actualizarEstadoUI('Permiso de mic requerido', 'error');
+            return;
+        }
+        isCueLocalMicActive = !isCueLocalMicActive;
+        const btn = document.getElementById('btn-cue-local');
+        btn.classList.toggle('active', isCueLocalMicActive);
+
+        if (isCueLocalMicActive) {
+            document.getElementById('mic-panel').classList.add('show');
+        } else if (!isDesiredActive && !isCueRadioDesired) {
+            document.getElementById('mic-panel').classList.remove('show');
+        }
+        aplicarEstadoRutasAudio();
+    }
+
+    // =========================================================================
+    // RECEPTOR CUE RADIO INTEGRADO (RECOGE LA EMISIÓN EN VIVO DEL TRANSMISOR)
+    // =========================================================================
+    async function alternarCueRadio() {
+        if (isCueRadioDesired) {
+            detenerCueRadioStream();
+            if (currentReturnMode === 'cueradio') {
+                aplicarUIModoRetorno(previousNonCueMode || 'n1');
+            } else {
+                aplicarEstadoRutasAudio();
+            }
+        } else {
+            await iniciarCueRadioStream();
+            aplicarUIModoRetorno('cueradio');
+        }
+    }
+
+    function actualizarUICueRadio() {
+        const btn = document.getElementById('btn-cue-radio');
+        const txt = document.getElementById('cue-radio-text');
+        const badge = document.getElementById('cue-tally');
+
+        btn.classList.toggle('active', isCueRadioDesired);
+        if (isCueRadioDesired) {
+            txt.innerText = isCueRadioConnected ? '● CUE RADIO EN VIVO (CORTAR CUE)' : 'SINTONIZANDO CUE RADIO...';
+            badge.style.display = 'inline-block';
+            badge.className = 'tally-badge cue-badge';
+            badge.innerText = isCueRadioConnected ? 'CUE ON AIR' : 'CUE...';
+        } else {
+            txt.innerText = 'ESCUCHAR CUE RADIO (ANTENA)';
+            badge.style.display = 'none';
+        }
+    }
+
+    async function iniciarCueRadioStream() {
+        isCueRadioDesired = true;
+        cueFailCount = 0;
+        cueUsingBackupPublic = false;
+        actualizarUICueRadio();
+
+        await prepararMotorAudio(false); // No exige abrir micrófono si solo quieres escuchar la radio en CUE
+        await solicitarWakeLock();
+        document.getElementById('mic-panel').classList.add('show');
+
+        if (!isDesiredActive) {
+            actualizarEstadoUI('Sintonizando CUE Radio...', 'cue-on');
+        }
+        fetch(`https://${PRIVATE_SERVER}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+        conectarPeerCueRadio();
+    }
+
+    function conectarPeerCueRadio() {
+        if (!isCueRadioDesired) return;
+        if (cueReconnectTimer) { clearTimeout(cueReconnectTimer); cueReconnectTimer = null; }
+        if (cueCall) { try { cueCall.close(); } catch (e) {} cueCall = null; }
+        if (cueDataConn) { try { cueDataConn.close(); } catch (e) {} cueDataConn = null; }
+        if (cuePeer) { try { cuePeer.destroy(); } catch (e) {} cuePeer = null; }
+
+        const targetHost = cueUsingBackupPublic ? PUBLIC_HOST_ID : PRIVATE_HOST_ID;
+        const peerOpts = cueUsingBackupPublic
+            ? { pingInterval: 10000, config: ICE_CONFIG }
+            : { host: PRIVATE_SERVER, port: 443, secure: true, pingInterval: 10000, config: ICE_CONFIG };
+
+        cuePeer = new Peer(peerOpts);
+
+        const recibirStreamCue = (remoteStream) => {
+            if (!isCueRadioDesired) return;
+            isCueRadioConnected = true;
+            cueFailCount = 0;
+            actualizarUICueRadio();
+
+            if (!isDesiredActive) {
+                actualizarEstadoUI('CUE RADIO · ESCUCHANDO ANTENA', 'cue-on');
+            }
+
+            const cueEl = document.getElementById('cue-radio-audio');
+            cueEl.srcObject = remoteStream;
+            cueEl.play().catch(() => {});
+
+            if (cueRadioSourceNode) {
+                try { cueRadioSourceNode.disconnect(); } catch (e) {}
+            }
+            cueRadioSourceNode = audioCtx.createMediaStreamSource(remoteStream);
+            cueRadioSourceNode.connect(cueRadioModeGainNode);
+            aplicarEstadoRutasAudio();
+
+            remoteStream.getAudioTracks().forEach(t => {
+                t.onended = () => {
+                    if (isCueRadioDesired) reconectarCueRadio(2000);
+                };
+            });
+        };
+
+        // Soporta los dos mecanismos idénticos del transmisor: llamada entrante tras check_live y llamada directa con role:'listener'
+        cuePeer.on('call', (incomingCall) => {
+            if (!isCueRadioDesired) { try { incomingCall.close(); } catch (e) {} return; }
+            cueCall = incomingCall;
+            incomingCall.answer();
+            incomingCall.on('stream', recibirStreamCue);
+            incomingCall.on('close', () => { if (isCueRadioDesired) reconectarCueRadio(2200); });
+            incomingCall.on('error', () => { if (isCueRadioDesired) reconectarCueRadio(2200); });
+        });
+
+        cuePeer.on('open', () => {
+            if (!isCueRadioDesired) return;
+
+            // 1) Solicitud estándar de oyente idéntica al receptor (check_live)
+            const conn = cuePeer.connect(targetHost, { reliable: true, metadata: { role: 'listener' } });
+            cueDataConn = conn;
+            conn.on('open', () => {
+                try { conn.send({ command: 'check_live' }); } catch (e) {}
+            });
+
+            // 2) Respaldo directo si en 2.2s aún no llegó la llamada de vuelta: llamar con pista silenciosa y metadata role:'listener'
+            setTimeout(() => {
+                if (!isCueRadioDesired || isCueRadioConnected || !cuePeer || cuePeer.destroyed || cuePeer.disconnected) return;
+                try {
+                    const silentDest = audioCtx.createMediaStreamDestination();
+                    const directCall = cuePeer.call(targetHost, silentDest.stream, { metadata: { role: 'listener' } });
+                    if (directCall) {
+                        cueCall = directCall;
+                        directCall.on('stream', recibirStreamCue);
+                    }
+                } catch (e) {}
+            }, 2200);
+        });
+
+        cuePeer.on('disconnected', () => {
+            if (cuePeer && !cuePeer.destroyed && isCueRadioDesired) {
+                try { cuePeer.reconnect(); } catch (e) {}
+            }
+        });
+
+        cuePeer.on('error', () => {
+            if (!isCueRadioDesired) return;
+            cueFailCount++;
+            if (!cueUsingBackupPublic && cueFailCount >= 2) {
+                cueUsingBackupPublic = true;
+                conectarPeerCueRadio();
+                return;
+            } else if (cueUsingBackupPublic && cueFailCount >= 4) {
+                cueUsingBackupPublic = false;
+                cueFailCount = 0;
+                conectarPeerCueRadio();
+                return;
+            }
+            reconectarCueRadio(2600);
+        });
+    }
+
+    function reconectarCueRadio(delayMs = 2200) {
+        if (!isCueRadioDesired || cueReconnectTimer) return;
+        isCueRadioConnected = false;
+        actualizarUICueRadio();
+        cueReconnectTimer = setTimeout(() => {
+            cueReconnectTimer = null;
+            if (isCueRadioDesired) conectarPeerCueRadio();
+        }, delayMs);
+    }
+
+    function detenerCueRadioStream() {
+        isCueRadioDesired = false;
+        isCueRadioConnected = false;
+        if (cueReconnectTimer) { clearTimeout(cueReconnectTimer); cueReconnectTimer = null; }
+        if (cueCall) { try { cueCall.close(); } catch (e) {} cueCall = null; }
+        if (cueDataConn) { try { cueDataConn.close(); } catch (e) {} cueDataConn = null; }
+        if (cuePeer) { try { cuePeer.destroy(); } catch (e) {} cuePeer = null; }
+        if (cueRadioSourceNode) { try { cueRadioSourceNode.disconnect(); } catch (e) {} cueRadioSourceNode = null; }
+
+        const cueEl = document.getElementById('cue-radio-audio');
+        if (cueEl) cueEl.srcObject = null;
+
+        actualizarUICueRadio();
+        if (!isDesiredActive) {
+            if (!isCueLocalMicActive) document.getElementById('mic-panel').classList.remove('show');
+            actualizarEstadoUI('Sistema Listo', '');
+        }
+    }
+
     function actualizarGananciaMic() {
         const val = parseFloat(document.getElementById('gain-mic').value) || 1;
         document.getElementById('gain-mic-val').innerText = Math.round(val * 100) + '%';
+        if (cuePflPreGainNode && audioCtx) {
+            cuePflPreGainNode.gain.setTargetAtTime(val, audioCtx.currentTime, 0.02);
+        }
         if (micGainNode && audioCtx) {
             micGainNode.gain.setTargetAtTime(isMicMuted ? 0 : val, audioCtx.currentTime, 0.02);
         }
@@ -575,9 +937,9 @@
     }
 
     // =========================================================================
-    // MOTOR DE AUDIO DE LA UNIDAD MÓVIL
+    // MOTOR DE AUDIO DE LA UNIDAD MÓVIL (VOZ LIMPIA HQ + MATRIZ CUE)
     // =========================================================================
-    async function prepararMotorAudio() {
+    async function prepararMotorAudio(requiereMic = true) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (!audioCtx) {
             audioCtx = new AudioContextClass({ latencyHint: 'interactive', sampleRate: 48000 });
@@ -586,35 +948,39 @@
             await audioCtx.resume();
         }
 
-        // Construir etapa final de salida de auriculares / conector externo
         if (!headphoneOutBus) {
             headphoneOutBus = audioCtx.createGain();
             headphoneLimiter = audioCtx.createDynamicsCompressor();
-            headphoneLimiter.threshold.value = -1.5;
-            headphoneLimiter.knee.value = 0;
-            headphoneLimiter.ratio.value = 12;
-            headphoneLimiter.attack.value = 0.002;
+            headphoneLimiter.threshold.value = -2.0;
+            headphoneLimiter.knee.value = 4;
+            headphoneLimiter.ratio.value = 8;
+            headphoneLimiter.attack.value = 0.005;
+            headphoneLimiter.release.value = 0.16;
 
             headphoneAnalyzer = audioCtx.createAnalyser();
             headphoneAnalyzer.fftSize = 256;
 
             ifbGateGainNode = audioCtx.createGain();
             retornoModeGainNode = audioCtx.createGain();
+            cueRadioModeGainNode = audioCtx.createGain();
+            cueRadioModeGainNode.gain.value = 0;
             retornoVolGainNode = audioCtx.createGain();
 
             sidetoneModeGainNode = audioCtx.createGain();
             sidetoneVolGainNode = audioCtx.createGain();
 
-            // Ruta Retorno Estudio -> Puerta Anti-Eco -> Selector Modo -> Volumen -> Bus Salida
+            // Ruta 1: Retorno Móvil Estudio -> Puerta Anti-Eco -> Selector Modo -> Volumen -> Bus Salida
             ifbGateGainNode.connect(retornoModeGainNode);
             retornoModeGainNode.connect(retornoVolGainNode);
+
+            // Ruta 2: CUE RADIO (Antena Directo Receptor) -> Selector Modo -> Volumen -> Bus Salida
+            cueRadioModeGainNode.connect(retornoVolGainNode);
             retornoVolGainNode.connect(headphoneOutBus);
 
-            // Ruta Monitor Propio Local (0 ms) -> Selector Modo -> Volumen -> Bus Salida
+            // Ruta 3: Monitor / CUE Propio Local (0 ms) -> Selector Modo -> Volumen -> Bus Salida
             sidetoneModeGainNode.connect(sidetoneVolGainNode);
             sidetoneVolGainNode.connect(headphoneOutBus);
 
-            // Bus Salida -> Limitador -> Analizador Espectro + Dispositivo de Salida Física
             headphoneOutBus.connect(headphoneLimiter);
             headphoneLimiter.connect(headphoneAnalyzer);
             headphoneLimiter.connect(audioCtx.destination);
@@ -624,40 +990,47 @@
             aplicarEstadoRutasAudio();
         }
 
-        if (!rawMicStream || !rawMicStream.active) {
+        if (requiereMic && (!rawMicStream || !rawMicStream.active)) {
             const chosenMic = document.getElementById('input-device-select').value;
-            const constraints = {
-                echoCancellation: false,
-                noiseSuppression: false,
-                autoGainControl: false,
-                sampleRate: 48000,
-                channelCount: 1
-            };
-            if (chosenMic && chosenMic !== 'default') {
-                constraints.deviceId = { ideal: chosenMic };
+            try {
+                rawMicStream = await navigator.mediaDevices.getUserMedia({ audio: obtenerConstraintsMicLimpio(chosenMic) });
+            } catch (err) {
+                rawMicStream = await navigator.mediaDevices.getUserMedia({
+                    audio: chosenMic && chosenMic !== 'default' ? { deviceId: { ideal: chosenMic } } : true
+                });
             }
 
-            try {
-                rawMicStream = await navigator.mediaDevices.getUserMedia({ audio: constraints });
-            } catch (err) {
-                rawMicStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            }
+            rawMicStream.getAudioTracks().forEach(t => {
+                if (t.applyConstraints) {
+                    t.applyConstraints({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }).catch(() => {});
+                }
+            });
 
             if (micSourceNode) { try { micSourceNode.disconnect(); } catch (e) {} }
             micSourceNode = audioCtx.createMediaStreamSource(rawMicStream);
 
             if (!micGainNode) {
+                // Filtro subsónico limpio a 75 Hz para eliminar golpes de mano/viento sin volver metálica la voz
+                micHpfNode = audioCtx.createBiquadFilter();
+                micHpfNode.type = 'highpass';
+                micHpfNode.frequency.value = 75;
+                micHpfNode.Q.value = 0.707;
+
+                cuePflPreGainNode = audioCtx.createGain();
                 micGainNode = audioCtx.createGain();
                 micAnalyzer = audioCtx.createAnalyser();
                 micAnalyzer.fftSize = 256;
                 micOutDest = audioCtx.createMediaStreamDestination();
 
+                micHpfNode.connect(cuePflPreGainNode);
+                cuePflPreGainNode.connect(sidetoneModeGainNode); // Permite pre-escucha CUE incluso con el mic cerrado al aire
+
+                micHpfNode.connect(micGainNode);
                 micGainNode.connect(micAnalyzer);
-                micGainNode.connect(micOutDest);       // Envío puro hacia la mesa del Estudio
-                micGainNode.connect(sidetoneModeGainNode); // Monitor local 0ms cuando está en SOLO UNIDAD
+                micGainNode.connect(micOutDest);                 // Envío puro hacia la mesa del Estudio
             }
 
-            micSourceNode.connect(micGainNode);
+            micSourceNode.connect(micHpfNode);
             actualizarGananciaMic();
         }
 
@@ -670,7 +1043,7 @@
     }
 
     // =========================================================================
-    // ENLACE WEBRTC CON EL TRANSMISOR (SIN TOCAR EL TRANSMISOR NI EL RECEPTOR)
+    // ENLACE WEBRTC CON EL TRANSMISOR (CANALES 1 A 6 - IDÉNTICO PROTOCOLO)
     // =========================================================================
     async function solicitarWakeLock() {
         if ('wakeLock' in navigator && !wakeLock) {
@@ -682,7 +1055,7 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && isDesiredActive) {
+        if (document.visibilityState === 'visible' && (isDesiredActive || isCueRadioDesired)) {
             solicitarWakeLock();
             if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         }
@@ -706,12 +1079,13 @@
             badge.innerText = `${prefix}ON AIR`;
         } else {
             badge.className = 'tally-badge muted';
-            badge.innerText = `${prefix}MUTE MESA`;
+            badge.innerText = `${prefix}CUE / MUTE MESA`;
         }
     }
 
+    // SDP Opus HQ alineado con el Transmisor para evitar voz robótica o metálica
     function buildReporterSdp(sdp) {
-        const opusParams = 'minptime=10;useinbandfec=1;maxaveragebitrate=128000';
+        const opusParams = 'minptime=10;ptime=20;useinbandfec=1;usedtx=0;cbr=1;maxplaybackrate=48000;sprop-maxcapturerate=48000;maxaveragebitrate=160000';
         if (/minptime=10;useinbandfec=1/.test(sdp)) {
             return sdp.replace(/minptime=10;useinbandfec=1[^\r\n]*/g, opusParams);
         }
@@ -728,22 +1102,29 @@
         privateFailCount = 0;
         usingBackupPublic = false;
 
-        document.getElementById('main-btn').innerHTML = '<i class="fas fa-times-circle"></i> CORTAR ENLACE';
+        document.getElementById('main-btn').innerHTML = '<i class="fas fa-times-circle"></i> CORTAR ENLACE MÓVIL';
         document.getElementById('main-btn').classList.add('live');
-        document.getElementById('slot-select').disabled = true;
+        setSlotsBloqueados(true);
         actualizarEstadoUI('Abriendo audio...', 'connecting');
 
         fetch(`https://${PRIVATE_SERVER}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
 
         try {
-            await prepararMotorAudio();
+            await prepararMotorAudio(true);
             await solicitarWakeLock();
+
+            // Si estaba escuchando CUE RADIO antes de enlazar y su modo preferido era N-1 o Máster, conmuta automáticamente al retorno de móvil al entrar
+            if (isCueRadioDesired && currentReturnMode === 'cueradio') {
+                detenerCueRadioStream();
+                aplicarUIModoRetorno(previousNonCueMode || 'n1');
+            }
+
             iniciarPeerYConectar();
         } catch (e) {
             isDesiredActive = false;
-            document.getElementById('main-btn').innerHTML = '<i class="fas fa-satellite-dish"></i> ESTABLECER ENLACE';
+            document.getElementById('main-btn').innerHTML = '<i class="fas fa-satellite-dish"></i> ESTABLECER ENLACE MÓVIL';
             document.getElementById('main-btn').classList.remove('live');
-            document.getElementById('slot-select').disabled = false;
+            setSlotsBloqueados(false);
             actualizarEstadoUI('Permiso de mic denegado', 'error');
         }
     }
@@ -781,7 +1162,7 @@
         controlConnConnecting = false;
 
         const hostId = obtenerHostDestino();
-        document.getElementById('host-info').innerText = `Host: ${hostId}`;
+        document.getElementById('host-info').innerText = `Host: ${hostId} (Canales 1-6)`;
         actualizarEstadoUI('Contactando servidor...', 'connecting');
 
         const peerOpts = usingBackupPublic
@@ -844,7 +1225,6 @@
         abrirCanalControl(payload);
     }
 
-    // Canal de control sin colisiones y con reintento automático hasta sincronizar el canal en mesa
     function abrirCanalControl(mensajePendiente = null) {
         if (!peer || peer.destroyed || peer.disconnected || !isDesiredActive) return;
 
@@ -893,7 +1273,6 @@
                 try { conn.send(mensajePendiente); } catch (e) {}
             }
 
-            // Reintenta sincronización tras abrir el stream por si la mesa tardó unos ms en asignar slot
             if (syncAckInterval) clearInterval(syncAckInterval);
             let tries = 0;
             syncAckInterval = setInterval(() => {
@@ -913,15 +1292,16 @@
                 studioAckReceived = true;
                 if (data.slot) {
                     assignedSlot = data.slot;
+                    actualizarPillsSlot(assignedSlot);
                     if (isConnected) {
-                        actualizarEstadoUI(`EN EL AIRE · MÓVIL ${assignedSlot}`, 'active');
+                        actualizarEstadoUI(`ENLAZADO · MÓVIL ${assignedSlot}`, 'active');
                     }
                 }
                 if (typeof data.onAir === 'boolean') {
                     actualizarTallyEstudio(data.onAir, assignedSlot);
                 }
             } else if (data.type === 'slots_full') {
-                actualizarEstadoUI('4 Canales Ocupados', 'error');
+                actualizarEstadoUI('6 Canales Ocupados', 'error');
             }
         });
 
@@ -961,14 +1341,15 @@
         }
 
         const targetHost = obtenerHostDestino();
-        actualizarEstadoUI('Llamando al estudio...', 'connecting');
+        const prefSlot = parseInt(document.getElementById('slot-select').value, 10) || 0;
+        actualizarEstadoUI(prefSlot > 0 ? `Llamando a Móvil ${prefSlot}...` : 'Llamando al estudio...', 'connecting');
 
         const streamSalida = micOutDest ? micOutDest.stream : rawMicStream;
         const call = peer.call(targetHost, streamSalida, {
             metadata: {
                 role: 'reporter',
                 unitId: UNIT_ID,
-                preferredSlot: parseInt(document.getElementById('slot-select').value, 10) || 0,
+                preferredSlot: prefSlot,
                 reporterName: document.getElementById('reporter-name').value.trim(),
                 returnMode: obtenerModoParaEstudio()
             },
@@ -1000,7 +1381,6 @@
                 audioCtx.resume().catch(() => {});
             }
 
-            // Bombeo oculto del stream entrante hacia nuestra matriz local de salida
             const audioElem = document.getElementById('retorno-audio');
             audioElem.srcObject = remoteStream;
             audioElem.play().catch(() => {});
@@ -1016,7 +1396,7 @@
             document.getElementById('btn-refresh').classList.add('show');
 
             const slotTxt = assignedSlot ? ` · MÓVIL ${assignedSlot}` : '';
-            actualizarEstadoUI(`EN EL AIRE${slotTxt}`, 'active');
+            actualizarEstadoUI(`ENLAZADO${slotTxt}`, 'active');
             actualizarTallyEstudio(true, assignedSlot);
 
             if (!linkTimerInt) {
@@ -1030,7 +1410,6 @@
                 }, 1000);
             }
 
-            // Abrimos/sincronizamos canal de datos ahora que el canal móvil ya está asignado en el Estudio
             abrirCanalControl({
                 command: 'set_return_mode',
                 unitId: UNIT_ID,
@@ -1083,6 +1462,7 @@
         isConnected = false;
         limpiarTimersConexion();
         actualizarTallyEstudio(false, assignedSlot);
+        aplicarEstadoRutasAudio();
         if (activeCall) {
             const c = activeCall;
             activeCall = null;
@@ -1115,23 +1495,31 @@
             retornoSourceNode = null;
         }
 
-        document.getElementById('main-btn').innerHTML = '<i class="fas fa-satellite-dish"></i> ESTABLECER ENLACE';
+        document.getElementById('main-btn').innerHTML = '<i class="fas fa-satellite-dish"></i> ESTABLECER ENLACE MÓVIL';
         document.getElementById('main-btn').classList.remove('live');
-        document.getElementById('mic-panel').classList.remove('show');
+        if (!isCueRadioDesired && !isCueLocalMicActive) {
+            document.getElementById('mic-panel').classList.remove('show');
+        }
         document.getElementById('btn-refresh').classList.remove('show');
-        document.getElementById('slot-select').disabled = false;
+        setSlotsBloqueados(false);
+        actualizarPillsSlot(document.getElementById('slot-select').value);
+        aplicarEstadoRutasAudio();
 
-        actualizarEstadoUI('Enlace finalizado', '');
+        if (isCueRadioDesired) {
+            actualizarEstadoUI('CUE RADIO · ESCUCHANDO ANTENA', 'cue-on');
+        } else {
+            actualizarEstadoUI('Enlace finalizado', '');
+        }
         actualizarTallyEstudio(false, null);
     }
 
     function refrescarEnlaceMovil(esManual = false) {
-        if (!isDesiredActive) return;
+        if (!isDesiredActive && !isCueRadioDesired) return;
         const btn = document.getElementById('btn-refresh');
         const icon = document.getElementById('refresh-icon');
         const txt = document.getElementById('refresh-text');
 
-        if (esManual) {
+        if (esManual && btn) {
             btn.classList.add('refreshing');
             icon.classList.add('fa-spin');
             txt.innerText = 'REFRESCANDO SEÑAL...';
@@ -1141,31 +1529,41 @@
         solicitarWakeLock();
         fetch(`https://${PRIVATE_SERVER}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
 
-        if (peer && !peer.destroyed) {
-            if (peer.disconnected) {
-                try { peer.reconnect(); } catch (e) {}
-            } else if (peer.socket) {
-                try { peer.socket.send({ type: 'HEARTBEAT' }); } catch (e) {}
+        if (isDesiredActive) {
+            if (peer && !peer.destroyed) {
+                if (peer.disconnected) {
+                    try { peer.reconnect(); } catch (e) {}
+                } else if (peer.socket) {
+                    try { peer.socket.send({ type: 'HEARTBEAT' }); } catch (e) {}
+                }
+            }
+
+            if (activeCall && activeCall.peerConnection) {
+                const st = activeCall.peerConnection.iceConnectionState;
+                if (st === 'disconnected' && typeof activeCall.peerConnection.restartIce === 'function') {
+                    try { activeCall.peerConnection.restartIce(); } catch (e) {}
+                }
+            } else if (!isConnected) {
+                programarReconexion(300);
+            }
+
+            enviarComandoControl({
+                command: 'sync_reporter',
+                unitId: UNIT_ID,
+                mode: obtenerModoParaEstudio(),
+                name: document.getElementById('reporter-name').value.trim()
+            });
+        }
+
+        if (isCueRadioDesired && cuePeer && !cuePeer.destroyed) {
+            if (cuePeer.disconnected) {
+                try { cuePeer.reconnect(); } catch (e) {}
+            } else if (!isCueRadioConnected) {
+                reconectarCueRadio(400);
             }
         }
 
-        if (activeCall && activeCall.peerConnection) {
-            const st = activeCall.peerConnection.iceConnectionState;
-            if (st === 'disconnected' && typeof activeCall.peerConnection.restartIce === 'function') {
-                try { activeCall.peerConnection.restartIce(); } catch (e) {}
-            }
-        } else if (!isConnected) {
-            programarReconexion(300);
-        }
-
-        enviarComandoControl({
-            command: 'sync_reporter',
-            unitId: UNIT_ID,
-            mode: obtenerModoParaEstudio(),
-            name: document.getElementById('reporter-name').value.trim()
-        });
-
-        if (esManual) {
+        if (esManual && btn) {
             setTimeout(() => {
                 btn.classList.remove('refreshing');
                 icon.classList.remove('fa-spin');
@@ -1183,11 +1581,10 @@
         actualizarGananciaMic();
 
         const btn = document.getElementById('btn-mic-local');
-        btn.innerText = isMicMuted ? 'MIC CERRADO' : 'MIC ABIERTO';
+        btn.innerText = isMicMuted ? 'MIC CERRADO (SOLO ESCUCHA / CUE)' : 'MIC ABIERTO';
         btn.classList.toggle('muted', isMicMuted);
     }
 
-    // Vigilante continuo de paquetes RTP para sesiones largas (horas)
     setInterval(async () => {
         if (!isDesiredActive) return;
 
@@ -1219,19 +1616,22 @@
     }, 5000);
 
     setInterval(() => {
-        if (isDesiredActive) {
+        if (isDesiredActive || isCueRadioDesired) {
             fetch(`https://${PRIVATE_SERVER}/`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
             refrescarEnlaceMovil(false);
         }
     }, 35000);
 
     window.addEventListener('online', () => {
-        if (isDesiredActive) refrescarEnlaceMovil(true);
+        if (isDesiredActive || isCueRadioDesired) refrescarEnlaceMovil(true);
     });
 
     window.addEventListener('beforeunload', () => {
         if (controlConn && controlConn.open) {
             try { controlConn.send({ command: 'hangup', unitId: UNIT_ID }); } catch (e) {}
+        }
+        if (cuePeer && !cuePeer.destroyed) {
+            try { cuePeer.destroy(); } catch (e) {}
         }
     });
 
@@ -1251,15 +1651,14 @@
             requestAnimationFrame(draw);
 
             if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
-                canvas.width = canvas.clientWidth || 300;
-                canvas.height = canvas.clientHeight || 52;
+                canvas.width = canvas.clientWidth || 340;
+                canvas.height = canvas.clientHeight || 56;
             }
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            // 1. Medición en 0 ms del micrófono propio + Puerta Anti-Eco IFB en modo 'SIN MI VOZ'
             let micRms = 0;
-            if (micAnalyzer && !isMicMuted && isDesiredActive) {
+            if (micAnalyzer && ((!isMicMuted && isDesiredActive) || isCueLocalMicActive)) {
                 micAnalyzer.getFloatTimeDomainData(micTimeData);
                 let peak = 0;
                 let sumSq = 0;
@@ -1277,8 +1676,7 @@
             }
 
             if (audioCtx && ifbGateGainNode && currentReturnMode === 'n1' && antiEchoLocal) {
-                if (micRms > 0.014 && !isMicMuted) {
-                    // Mantiene bloqueado el retorno durante la voz + ~320 ms de cola de red para cortar todo eco propio
+                if (micRms > 0.014 && !isMicMuted && isDesiredActive) {
                     ifbHoldFrames = 20;
                 } else if (ifbHoldFrames > 0) {
                     ifbHoldFrames--;
@@ -1291,8 +1689,7 @@
                 }
             }
 
-            // 2. El analizador superior dibuja EXACTAMENTE el audio que sale hacia tus auriculares/conector
-            if (headphoneAnalyzer && isDesiredActive) {
+            if (headphoneAnalyzer && (isDesiredActive || isCueRadioDesired || isCueLocalMicActive)) {
                 headphoneAnalyzer.getByteFrequencyData(outFreqData);
                 const barWidth = canvas.width / outFreqData.length;
                 let grad = ctx.createLinearGradient(0, canvas.height, 0, 0);
